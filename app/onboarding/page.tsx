@@ -783,6 +783,7 @@ export default function Onboarding() {
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
             {[
+              { icon: '🎓', title: 'FoSTaC Training & Hygiene Auditors', desc: 'Ashvamegha Solutions (Sidhant Banura · 9780678548 · sidhant@ashvamegha.in) — Amritsar, Punjab, New Delhi · Certified FoSTaC courses & kitchen hygiene audits.' },
               { icon: '🪲', title: 'Pest Control Agencies', desc: 'Integrated pest management, numbered bait boxes & monthly service certificates.' },
               { icon: '🧪', title: 'Food-testing laboratories', desc: 'NABL accredited food & water pathogen screening, swab tests, and chemical assays.' },
               { icon: '❄️', title: 'Refrigeration/HVAC technicians', desc: '24/7 cold-chain repair, chiller thermostat calibration & kitchen exhaust maintenance.' },

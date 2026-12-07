@@ -38,6 +38,20 @@ const DEFAULT_SEED_PROVIDERS: ServiceProvider[] = [
     createdAt: new Date().toISOString()
   },
   {
+    id: 'prov-ashvamegha-solutions',
+    businessName: 'Ashvamegha Solutions',
+    contactName: 'Sidhant Banura',
+    mobile: '+91 97806 78548',
+    email: 'sidhant@ashvamegha.in',
+    city: 'Amritsar, Punjab, New Delhi',
+    state: 'Punjab / Delhi NCR',
+    categories: ['training', 'other'],
+    description: 'FoSTaC Training & Hygiene Auditors — certified FSSAI Food Safety Supervisor (FoSTaC) courses, hygiene ratings, and third-party kitchen audits across Amritsar, Punjab & New Delhi.',
+    verificationStatus: 'verified',
+    status: 'active',
+    createdAt: new Date().toISOString()
+  },
+  {
     id: 'prov-pest-apex',
     businessName: 'Apex Commercial Pest Control',
     contactName: 'Sunil Verma',

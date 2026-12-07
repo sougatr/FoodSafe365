@@ -460,6 +460,152 @@ export default function ProvidersPage() {
               </div>
             </div>
 
+            {/* FEATURED PARTNER 2: Ashvamegha Solutions */}
+            <div
+              style={{
+                background: 'linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%)',
+                border: '2px solid #86EFAC',
+                borderRadius: 16,
+                padding: '24px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                boxShadow: '0 6px 20px rgba(5, 150, 105, 0.08)',
+                position: 'relative'
+              }}
+            >
+              <div style={{
+                position: 'absolute',
+                top: 16,
+                right: 16,
+                background: '#059669',
+                color: '#ffffff',
+                fontSize: 11,
+                fontWeight: 800,
+                padding: '3px 9px',
+                borderRadius: 999,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4
+              }}>
+                <CheckCircle2 size={12} />
+                <span>VERIFIED PARTNER</span>
+              </div>
+
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+                  <div
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: 12,
+                      background: 'rgba(5, 150, 105, 0.12)',
+                      color: '#059669',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 22,
+                      flexShrink: 0
+                    }}
+                  >
+                    🎓
+                  </div>
+                  <div>
+                    <span style={{
+                      display: 'inline-block',
+                      fontSize: 11,
+                      fontWeight: 800,
+                      color: '#059669',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em'
+                    }}>
+                      FoSTaC Training &amp; Hygiene Auditors
+                    </span>
+                    <h3 style={{ fontSize: 17, fontWeight: 900, margin: '2px 0 0', color: '#0F2922', lineHeight: 1.3 }}>
+                      Ashvamegha Solutions
+                    </h3>
+                  </div>
+                </div>
+
+                <p style={{ fontSize: 13.5, color: '#334155', lineHeight: 1.55, margin: '0 0 14px' }}>
+                  Certified FSSAI Food Safety Supervisor (FoSTaC) training programs, third-party kitchen hygiene audits, and FSSAI Schedule 4 readiness support for restaurants, clubs, and food businesses.
+                </p>
+
+                <div style={{
+                  background: 'rgba(255, 255, 255, 0.8)',
+                  border: '1px solid #E2E8F0',
+                  borderRadius: 10,
+                  padding: '10px 14px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                  fontSize: 12.5,
+                  color: '#475569',
+                  marginBottom: 16
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontWeight: 700, color: '#0F2922' }}>Contact:</span>
+                    <span>Sidhant Banura</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontWeight: 700, color: '#0F2922' }}>Coverage:</span>
+                    <span>Amritsar, Punjab, New Delhi</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontWeight: 700, color: '#0F2922' }}>Email:</span>
+                    <a href="mailto:sidhant@ashvamegha.in" style={{ color: '#059669', textDecoration: 'none', fontWeight: 600 }}>
+                      sidhant@ashvamegha.in
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <a
+                  href="tel:+919780678548"
+                  style={{
+                    flex: '1 1 auto',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    background: '#059669',
+                    color: '#ffffff',
+                    padding: '9px 14px',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                    boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)'
+                  }}
+                >
+                  <Phone size={14} />
+                  <span>Call / WhatsApp: 9780678548</span>
+                </a>
+
+                <a
+                  href="mailto:sidhant@ashvamegha.in?subject=FoodSafe365%20FoSTaC%20Training%20%26%20Hygiene%20Audit%20Inquiry"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    background: '#ffffff',
+                    color: '#059669',
+                    border: '1px solid #86EFAC',
+                    padding: '9px 14px',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    textDecoration: 'none'
+                  }}
+                >
+                  <Mail size={14} />
+                  <span>Email</span>
+                </a>
+              </div>
+            </div>
+
             {/* PARTNER 2: Apex Commercial Pest Control */}
             <div
               style={{

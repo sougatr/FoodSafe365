@@ -1558,7 +1558,7 @@ export default function Landing() {
                   Need Accredited Hygiene &amp; Compliance Partners?
                 </strong>
                 <span style={{ fontSize: 12, color: '#475569' }}>
-                  Explore verified HACCP video training, NABL water testing labs, pest control, and cold-chain technicians.
+                  Explore verified FoSTaC training &amp; hygiene auditors (incl. Ashvamegha Solutions), HACCP video training, NABL water testing labs, pest control, and cold-chain technicians.
                 </span>
               </div>
             </div>
