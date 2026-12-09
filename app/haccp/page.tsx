@@ -32,7 +32,7 @@ export default function HaccpControls(){
     </div>
 
     <section className="section-title"><div><p className="eyebrow">WHAT HAPPENS IN FOODSAFE365</p><h2>One operational flow</h2></div></section>
-    <div className="card"><div className="flow-row"><span>Understand</span><span>→</span><span>Check</span><span>→</span><span>Correct</span><span>→</span><span>Verify</span><span>→</span><span>Record</span></div><p className="muted" style={{marginBottom:0}}>The rules engine keeps the technical HACCP structure underneath this simple workflow.</p></div>
+    <div className="card"><div className="flow-row"><span>Check</span><span>→</span><span>Fix</span><span>→</span><span>Record</span></div><p className="muted" style={{marginBottom:0}}>Check your kitchen, fix what is wrong, and keep a record. The technical HACCP steps run quietly in the background.</p></div>
 
     <div className="grid grid3" style={{marginTop:24}}>
      <Link href="/checklist" className="card link-card"><ClipboardCheck/><h3>28 Essential Safeguards</h3><p className="muted">28 daily operational kitchen safeguards.</p></Link>

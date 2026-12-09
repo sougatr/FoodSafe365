@@ -106,14 +106,14 @@ export const DICTIONARY: Record<string, Record<Language, string>> = {
   'badge.location': { en: 'Kitchen Facility', hi: 'किचन यूनिट', mr: 'किचन युनिट' },
 
   // Hero Headlines
-  'hero.title1': { en: 'Clean Kitchens', hi: 'साफ-सुथरी रसोई', mr: 'स्वच्छ स्वयंपाकघर' },
-  'hero.title2': { en: 'Don’t Get Shut Down.', hi: 'कभी सील नहीं होती।', mr: 'कधी बंद पडत नाही.' },
+  'hero.title1': { en: 'Be inspection-ready', hi: 'हर दिन निरीक्षण के लिए', mr: 'रोज तपासणीसाठी' },
+  'hero.title2': { en: 'every day.', hi: 'तैयार रहें।', mr: 'तयार रहा.' },
   'hero.subtitle': {
-    en: 'Keep your kitchen spotless, your cold chain unbroken, and FDA inspectors off your back.',
-    hi: 'अपनी रसोई को बेदाग रखें, कोल्ड चेन बरकरार रखें और FDA निरीक्षण में 100% सुरक्षित रहें।',
-    mr: 'आपले स्वयंपाकघर स्वच्छ ठेवा, कोल्ड चेन अखंड ठेवा आणि FDA तपासणीत १००% सुरक्षित राहा.'
+    en: 'Check your kitchen, fix what is wrong, and keep a daily record.',
+    hi: 'अपनी रसोई जांचें, जो गड़बड़ हो उसे ठीक करें, और रोज़ का रिकॉर्ड रखें।',
+    mr: 'तुमचे स्वयंपाकघर तपासा, जे चुकीचे आहे ते दुरुस्त करा आणि रोजची नोंद ठेवा.'
   },
-  'hero.dailyStatus': { en: 'DAILY VERIFIED STATUS', hi: 'दैनिक सत्यापित स्थिति', mr: 'दैनिक प्रमाणित स्थिती' },
+  'hero.dailyStatus': { en: 'DAILY CHECK STATUS', hi: 'दैनिक जांच स्थिति', mr: 'दैनिक तपासणी स्थिती' },
 
   // Dynamic Hero Messages
   'landing.heroDiner.headline': {
@@ -122,19 +122,19 @@ export const DICTIONARY: Record<string, Record<Language, string>> = {
     mr: 'रेस्टॉरंटची स्वच्छता—जी आपण पाहू शकता, समजू शकता आणि त्यावर कृती करू शकता.'
   },
   'landing.heroDiner.subline': {
-    en: 'Check verified kitchen hygiene logs, cold-storage checks, and real diner ratings before you eat.',
+    en: 'Check kitchen hygiene logs, cold-storage checks, and real diner ratings before you eat.',
     hi: 'खाने से पहले रसोई की स्वच्छता, कोल्ड-स्टोरेज और ग्राहकों की लाइव रेटिंग देखें।',
     mr: 'जेवणापूर्वी स्वयंपाकघर स्वच्छता, कोल्ड-स्टोरेज आणि ग्राहकांच्या थेट नोंदी पहा.'
   },
   'landing.heroBiz.headline': {
-    en: 'Turn food safety into your restaurant’s biggest advantage.',
-    hi: 'खाद्य सुरक्षा को अपने रेस्तरां की सबसे बड़ी ताकत बनाएं।',
-    mr: 'अन्न सुरक्षेला आपल्या रेस्टॉरंटची सर्वात मोठी ताकद बनवा.'
+    en: 'Be inspection-ready every day.',
+    hi: 'हर दिन निरीक्षण के लिए तैयार रहें।',
+    mr: 'रोज तपासणीसाठी तयार रहा.'
   },
   'landing.heroBiz.subline': {
-    en: 'Show customers and FDA officials that your kitchen runs on certified, verifiable daily standards.',
-    hi: 'ग्राहकों और FDA अधिकारियों को दिखाएं कि आपकी रसोई प्रमाणित दैनिक मानकों पर चलती है।',
-    mr: 'ग्राहक आणि अन्न सुरक्षा अधिकाऱ्यांना दाखवा की आपले स्वयंपाकघर प्रमाणित दैनंदिन नियमांचे पालन करते.'
+    en: 'A free 5-minute kitchen check based on FSSAI Schedule 4, with a daily checklist your staff can follow on a phone.',
+    hi: 'FSSAI अनुसूची 4 पर आधारित 5 मिनट की मुफ़्त रसोई जांच, और रोज़ की चेकलिस्ट जिसे आपका स्टाफ फ़ोन पर चला सके।',
+    mr: 'FSSAI अनुसूची 4 वर आधारित ५ मिनिटांची मोफत स्वयंपाकघर तपासणी, आणि रोजची चेकलिस्ट जी तुमचा स्टाफ फोनवर वापरू शकतो.'
   },
   'landing.headline': {
     en: 'Restaurant hygiene you can see, understand, and act upon.',

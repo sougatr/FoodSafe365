@@ -27,6 +27,144 @@ import {
 } from 'lucide-react';
 import GlobalHeader from '@/components/GlobalHeader';
 
+type QuizQuestion = {
+  q: string;
+  options: string[];
+  answer: number;
+  why: string;
+};
+
+const KITCHEN_QUIZ: QuizQuestion[] = [
+  {
+    q: '1. When must frying oil be thrown away?',
+    options: ['At 10% TPC', 'At 25% TPC (FSSAI limit)', 'At 50% TPC', 'There is no limit'],
+    answer: 1,
+    why: 'FSSAI sets the limit at 25% Total Polar Compounds (TPC). Test your oil and record the reading.'
+  },
+  {
+    q: '2. Between 5°C and 60°C (the "Danger Zone"), how fast can bacteria double?',
+    options: ['Every 24 hours', 'Every 4 hours', 'Every 20 minutes', 'They do not double'],
+    answer: 2,
+    why: 'In good conditions bacteria can double about every 20 minutes. Keep cold food cold and hot food hot.'
+  },
+  {
+    q: '3. Must a food business display its FSSAI licence or registration?',
+    options: [
+      'Yes, where customers can see it',
+      'Only when an inspector asks',
+      'Only 5-star hotels',
+      'No, keeping it in a drawer is fine'
+    ],
+    answer: 0,
+    why: 'The FSSAI licence or registration must be displayed at the premises.'
+  }
+];
+
+function KitchenQuiz() {
+  const [picked, setPicked] = useState<(number | null)[]>(KITCHEN_QUIZ.map(() => null));
+  const answered = picked.filter((p) => p !== null).length;
+  const score = picked.filter((p, i) => p === KITCHEN_QUIZ[i].answer).length;
+  const done = answered === KITCHEN_QUIZ.length;
+
+  return (
+    <div style={{
+      background: 'linear-gradient(135deg, #17231F 0%, #0F2922 100%)',
+      borderRadius: 20,
+      padding: '24px 28px',
+      color: '#ffffff',
+      marginBottom: 36,
+      boxShadow: '0 8px 24px rgba(0,0,0,0.12)'
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
+        <span style={{ background: '#10B981', color: '#0F2922', padding: '2px 8px', borderRadius: 9999, fontSize: 11, fontWeight: 800 }}>
+          QUICK QUIZ
+        </span>
+        <span style={{ fontSize: 12, color: '#94A3B8' }}>60 seconds &middot; 3 questions</span>
+      </div>
+      <h2 style={{ fontSize: 20, fontWeight: 900, margin: '0 0 6px' }}>
+        Is your kitchen ready?
+      </h2>
+      <p style={{ fontSize: 13, color: '#CBD5E1', margin: '0 0 20px', maxWidth: 640 }}>
+        Three questions every kitchen should be able to answer.
+      </p>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {KITCHEN_QUIZ.map((item, qi) => {
+          const choice = picked[qi];
+          const locked = choice !== null;
+          return (
+            <div key={qi} style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <strong style={{ display: 'block', fontSize: 14, color: '#ffffff', marginBottom: 10 }}>
+                {item.q}
+              </strong>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
+                {item.options.map((text, oi) => {
+                  const isPicked = choice === oi;
+                  const isRight = oi === item.answer;
+                  const showRight = locked && isRight;
+                  const showWrong = locked && isPicked && !isRight;
+                  return (
+                    <button
+                      key={oi}
+                      type="button"
+                      disabled={locked}
+                      aria-pressed={isPicked}
+                      onClick={() => setPicked((prev) => prev.map((p, i) => (i === qi ? oi : p)))}
+                      style={{
+                        background: showRight ? 'rgba(16, 185, 129, 0.2)' : showWrong ? 'rgba(239, 68, 68, 0.18)' : 'rgba(255,255,255,0.05)',
+                        border: showRight ? '1.5px solid #10B981' : showWrong ? '1.5px solid #EF4444' : '1px solid rgba(255,255,255,0.15)',
+                        color: showRight ? '#34D399' : showWrong ? '#FCA5A5' : '#E2E8F0',
+                        padding: '10px 14px',
+                        borderRadius: 10,
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        cursor: locked ? 'default' : 'pointer',
+                        textAlign: 'left'
+                      }}
+                    >
+                      {text}{showRight ? ' \u2713' : ''}{showWrong ? ' \u2717' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+              {locked && (
+                <p style={{ margin: '10px 0 0', fontSize: 12.5, color: '#CBD5E1', lineHeight: 1.45 }}>
+                  {choice === item.answer ? 'Correct. ' : 'Not quite. '}{item.why}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {done && (
+        <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <strong style={{ fontSize: 15 }}>
+            You scored {score} out of {KITCHEN_QUIZ.length}.
+          </strong>
+          <button
+            type="button"
+            onClick={() => setPicked(KITCHEN_QUIZ.map(() => null))}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(255,255,255,0.3)',
+              color: '#ffffff',
+              padding: '8px 14px',
+              borderRadius: 10,
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: 'pointer'
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 export default function FoSTaCLearningHubPage() {
   const [filter, setFilter] = useState<'all' | 'core' | 'prep'>('all');
 
@@ -68,8 +206,8 @@ export default function FoSTaCLearningHubPage() {
       icon: Thermometer,
       href: '/grocery/learn/temperature',
       quote: '“Temperature control helps keep food safe and maintain quality.”',
-      summary: 'Understand the three daily concepts: CHECK, RECORD, ACT, followed by the corrective sequence: CHECK → ACT → RECORD → VERIFY.',
-      steps: ['Measure temperature', 'Record results twice daily', 'Act if out of spec', 'Check → Act → Record → Verify sequence', 'Calibrate instruments'],
+      summary: 'Three simple habits every day: Check the temperature, Fix it if it is wrong, and Record what you did.',
+      steps: ['Measure temperature', 'Record results twice daily', 'Fix it if out of range', 'Check → Fix → Record', 'Calibrate instruments'],
       cta: 'Open Lesson: Control Temperature',
       scoped: false
     },
@@ -300,17 +438,17 @@ export default function FoSTaCLearningHubPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <span style={{ fontSize: 24 }}>📋</span>
                 <span style={{ fontSize: 11, fontWeight: 800, color: '#7C3AED', background: '#F5F3FF', padding: '2px 8px', borderRadius: 9999 }}>
-                  FDA CRACKDOWN
+                  INSPECTIONS
                 </span>
               </div>
               <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0F2922', margin: '0 0 6px' }}>
-                What FDA Surprise Raids Look For
+                What FDA Inspections Look For
               </h3>
               <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.45, flex: 1 }}>
-                Surprise inspections by Tukaram Munde, IAS, focus on 4 uncompromised points: fridge temperatures, non-reused oil, medical fitness certs for cooks, and absence of synthetic food colorings.
+                Recent Maharashtra FDA action reports keep describing the same problems: pests in kitchens, dirty food-preparation areas, poor storage and drainage, equipment that is not cleaned and sanitised, and expired ingredients.
               </p>
               <div style={{ background: '#F8FAF6', borderRadius: 8, padding: '8px 10px', fontSize: 11.5, color: '#047857', fontWeight: 600 }}>
-                💡 Clean kitchens log these daily and don't fear surprise audits.
+                💡 Kitchens that check and record these every day are ready for a visit at any time.
               </div>
             </div>
           </div>
@@ -319,128 +457,7 @@ export default function FoSTaCLearningHubPage() {
         {/* ========================================================================= */}
         {/* INTERACTIVE 60-SECOND FOOD SAFETY IQ QUIZ */}
         {/* ========================================================================= */}
-        <div style={{
-          background: 'linear-gradient(135deg, #17231F 0%, #0F2922 100%)',
-          borderRadius: 20,
-          padding: '24px 28px',
-          color: '#ffffff',
-          marginBottom: 36,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-            <span style={{ background: '#10B981', color: '#0F2922', padding: '2px 8px', borderRadius: 9999, fontSize: 11, fontWeight: 800 }}>
-              TEST YOUR KNOWLEDGE
-            </span>
-            <span style={{ fontSize: 12, color: '#94A3B8' }}>60 Seconds · 3 Questions</span>
-          </div>
-          <h2 style={{ fontSize: 20, fontWeight: 900, margin: '0 0 6px' }}>
-            Interactive Food Safety IQ Quiz
-          </h2>
-          <p style={{ fontSize: 13, color: '#CBD5E1', margin: '0 0 20px', maxWidth: 640 }}>
-            Know your rights as a diner and learn the standards that protect your health before ordering.
-          </p>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            {/* Question 1 */}
-            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ display: 'block', fontSize: 14, color: '#ffffff', marginBottom: 10 }}>
-                1. What is the maximum legal Total Polar Materials (TPM) allowed in cooking oil before it must be discarded?
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
-                {[
-                  { text: '10% TPM', correct: false },
-                  { text: '25% TPM (FSSAI Limit)', correct: true },
-                  { text: '50% TPM', correct: false },
-                  { text: 'No legal limit', correct: false }
-                ].map((opt, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    style={{
-                      background: opt.correct ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.05)',
-                      border: opt.correct ? '1.5px solid #10B981' : '1px solid rgba(255,255,255,0.15)',
-                      color: opt.correct ? '#10B981' : '#E2E8F0',
-                      padding: '10px 14px',
-                      borderRadius: 10,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
-                  >
-                    {opt.text} {opt.correct && '✓ (Correct)'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Question 2 */}
-            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ display: 'block', fontSize: 14, color: '#ffffff', marginBottom: 10 }}>
-                2. In the "Danger Zone" (5°C to 60°C), how fast do foodborne bacteria double?
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
-                {[
-                  { text: 'Every 24 hours', correct: false },
-                  { text: 'Every 4 hours', correct: false },
-                  { text: 'Every 20 minutes', correct: true },
-                  { text: 'Bacteria do not double', correct: false }
-                ].map((opt, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    style={{
-                      background: opt.correct ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.05)',
-                      border: opt.correct ? '1.5px solid #10B981' : '1px solid rgba(255,255,255,0.15)',
-                      color: opt.correct ? '#10B981' : '#E2E8F0',
-                      padding: '10px 14px',
-                      borderRadius: 10,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
-                  >
-                    {opt.text} {opt.correct && '✓ (Correct)'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Question 3 */}
-            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ display: 'block', fontSize: 14, color: '#ffffff', marginBottom: 10 }}>
-                3. Can a customer ask a restaurant to display or verify their FSSAI license?
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
-                {[
-                  { text: 'Yes, mandatory by law to display', correct: true },
-                  { text: 'No, only police can ask', correct: false },
-                  { text: 'Only at 5-star hotels', correct: false },
-                  { text: 'Only during FDA raids', correct: false }
-                ].map((opt, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    style={{
-                      background: opt.correct ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.05)',
-                      border: opt.correct ? '1.5px solid #10B981' : '1px solid rgba(255,255,255,0.15)',
-                      color: opt.correct ? '#10B981' : '#E2E8F0',
-                      padding: '10px 14px',
-                      borderRadius: 10,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
-                  >
-                    {opt.text} {opt.correct && '✓ (Correct)'}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <KitchenQuiz />
 
         {/* ACTIVITY-BASED FILTER TABS */}
         <div style={{

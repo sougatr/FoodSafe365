@@ -421,6 +421,50 @@ main,
   transform: translateY(-2px);
 }
 
+/* Cards that are links: no browser-default blue/underline */
+a.link-card,
+a.link-card:visited {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+}
+a.link-card h3 {
+  color: var(--text);
+  text-decoration: none;
+  margin: 12px 0 6px;
+}
+a.link-card p,
+a.link-card .muted {
+  color: var(--muted);
+  text-decoration: none;
+  margin: 0;
+}
+a.link-card svg {
+  color: var(--green-dark);
+}
+
+/* Step flow (e.g. Check → Fix → Record): wraps on small screens instead of overflowing */
+.flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 14px;
+}
+.flow-row span {
+  font-weight: 700;
+  color: var(--text);
+}
+.flow-row span:nth-child(odd) {
+  background: var(--green-surface);
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius-full);
+  padding: 6px 14px;
+}
+.flow-row span:nth-child(even) {
+  color: var(--green-dark);
+}
+
 /* Dark Onboarding Block / Cards System */
 .onboarding-card-dark {
   background: #17231F;
@@ -1160,13 +1204,14 @@ main,
     display: none !important;
   }
 
+  /* Chat button: a small labelled "Help" pill (not an unlabelled icon) */
   .foodsafe-chatbot-btn {
-    width: 48px !important;
-    height: 48px !important;
-    min-width: 48px !important;
-    padding: 0 !important;
+    width: auto !important;
+    height: 44px !important;
+    padding: 0 16px 0 8px !important;
+    gap: 6px !important;
     justify-content: center !important;
-    border-radius: 50% !important;
+    border-radius: 999px !important;
     bottom: calc(env(safe-area-inset-bottom, 0px) + 16px) !important;
     right: max(env(safe-area-inset-right, 0px), 16px) !important;
   }
@@ -1174,11 +1219,23 @@ main,
   .chatbot-floating-dot {
     display: none !important;
   }
-  .foodsafe-chatbot-btn > div {
-    width: 48px !important;
-    height: 48px !important;
-    background: transparent !important;
+  .chatbot-floating-short {
+    display: inline !important;
+    font-size: 13px;
   }
+  .foodsafe-chatbot-btn > div {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  /* Leave room at the bottom so floating buttons never cover the last content or buttons */
+  body {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+  }
+}
+
+.chatbot-floating-short {
+  display: none;
 }
 
 @media (max-width: 480px) {
@@ -1189,6 +1246,27 @@ main,
   .language-selector-group button {
     padding: 3px 6px !important;
     font-size: 11px !important;
+  }
+
+  /* Header: let the logo text and Back label give way so the language switch is never clipped */
+  .header-back-label {
+    display: none;
+  }
+  .brand-wordmark {
+    font-size: 16px !important;
+  }
+}
+
+/* On inner pages the Back button takes space too, so the logo shows as the "FS" mark only */
+@media (max-width: 480px) {
+  .header-left.has-back .brand-wordmark {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-wordmark {
+    display: none;
   }
 }
 

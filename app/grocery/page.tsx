@@ -454,7 +454,7 @@ export default function GroceryHomePage() {
                   Control Temperature
                 </h3>
                 <p style={{ fontSize: 13.5, color: '#64748B', lineHeight: 1.5, margin: '0 0 16px' }}>
-                  Keep chillers and freezers safe. Understand Check → Record → Act and what to do when temperatures drift.
+                  Keep chillers and freezers safe. Learn Check → Fix → Record and what to do when temperatures drift.
                 </p>
               </div>
               <Link

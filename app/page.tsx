@@ -42,12 +42,19 @@ import {
 } from '@/lib/actualRatingsData';
 import { useLanguage } from '@/lib/vernacular';
 
+// Public counters and the public ratings feed stay hidden until there are enough outlets,
+// owner consent and a dispute process. Set to true to show them again.
+const SHOW_PUBLIC_RATINGS_PANEL = false;
+
+// Whether the 5-slide product tour opens by itself on a visitor's first visit.
+const AUTO_SHOW_INTRO_SLIDES = false;
+
 export default function Landing() {
   const router = useRouter();
   const { t, lang } = useLanguage();
 
-  // Mode: "I'm eating out" (default) or "I run a food business"
-  const [activeMode, setActiveMode] = useState<'eating_out' | 'food_business'>('eating_out');
+  // Mode: "I run a food business" (default, owner-first) or "I'm eating out"
+  const [activeMode, setActiveMode] = useState<'eating_out' | 'food_business'>('food_business');
 
   // Search Query
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,8 +164,10 @@ export default function Landing() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      // The 5-slide tour no longer covers the page on first visit; it opens from the
+      // "How FoodSafe365 works" button instead. Set AUTO_SHOW_INTRO_SLIDES to true to restore.
       const seenSlides = localStorage.getItem('foodsafe365_intro_slides_seen_v1');
-      if (!seenSlides) {
+      if (AUTO_SHOW_INTRO_SLIDES && !seenSlides) {
         setShowIntroSlides(true);
       }
 
@@ -1352,6 +1361,7 @@ export default function Landing() {
                 fontSize: 15.5,
                 fontWeight: 800,
                 cursor: 'pointer',
+                order: 2,
                 border: activeMode === 'eating_out' ? '2.5px solid #059669' : '1.5px solid #CBD5E1',
                 background: activeMode === 'eating_out' ? '#059669' : '#FFFFFF',
                 color: activeMode === 'eating_out' ? '#FFFFFF' : '#0F2922',
@@ -1382,6 +1392,7 @@ export default function Landing() {
                 fontSize: 15.5,
                 fontWeight: 800,
                 cursor: 'pointer',
+                order: 1,
                 border: activeMode === 'food_business' ? '2.5px solid #0F2922' : '1.5px solid #CBD5E1',
                 background: activeMode === 'food_business' ? '#0F2922' : '#FFFFFF',
                 color: activeMode === 'food_business' ? '#FFFFFF' : '#0F2922',
@@ -1427,6 +1438,7 @@ export default function Landing() {
                 borderRadius: 14,
                 background: '#FFFFFF',
                 border: '1px solid #E2E8F0',
+                order: 2,
                 boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
                 transition: 'all 0.15s ease'
               }}
@@ -1462,10 +1474,10 @@ export default function Landing() {
                   As a Customer
                 </span>
                 <strong style={{ display: 'block', fontSize: 14.5, color: '#0F2922', fontWeight: 800, lineHeight: 1.25 }}>
-                  Rate the Hygiene Maintenance
+                  Tell a kitchen what you noticed
                 </strong>
                 <span style={{ fontSize: 11.5, color: '#64748B', display: 'block', marginTop: 2 }}>
-                  Check verified logs &amp; rate food safety in seconds →
+                  See daily checks and share feedback in seconds →
                 </span>
               </div>
             </div>
@@ -1489,6 +1501,7 @@ export default function Landing() {
                 padding: '12px 14px',
                 borderRadius: 14,
                 background: '#FFFFFF',
+                order: 1,
                 border: '1px solid #FEF08A',
                 boxShadow: '0 2px 8px rgba(234, 179, 8, 0.08)',
                 transition: 'all 0.15s ease'
@@ -1523,13 +1536,13 @@ export default function Landing() {
                   borderRadius: 6,
                   marginBottom: 3
                 }}>
-                  As Restaurant Manager
+                  As a Restaurant Owner
                 </span>
                 <strong style={{ display: 'block', fontSize: 14.5, color: '#0F2922', fontWeight: 800, lineHeight: 1.25 }}>
-                  Display FoodSafe365 Operational Status
+                  Run your daily kitchen check
                 </strong>
                 <span style={{ fontSize: 11.5, color: '#64748B', display: 'block', marginTop: 2 }}>
-                  Run daily digital audits &amp; showcase verified operational status →
+                  Check, fix and record every day, in 5 minutes →
                 </span>
               </div>
             </div>
@@ -1669,6 +1682,7 @@ export default function Landing() {
           </form>
 
           {/* LIVE AUDIT & RATING METRICS STRIP: Number of rated restaurants, customers, present rating, and Golden Badge status */}
+          {SHOW_PUBLIC_RATINGS_PANEL && (
           <div style={{
             marginTop: 4,
             marginBottom: 16,
@@ -2035,6 +2049,7 @@ export default function Landing() {
               </div>
             </div>
           </div>
+          )}
 
           {/* If user has not typed in search, keep page clean at search bar without example restaurant cards */}
           {!searchQuery.trim() ? (
@@ -2484,13 +2499,13 @@ export default function Landing() {
               textTransform: 'uppercase',
               letterSpacing: '0.06em'
             }}>
-              FOOD BUSINESS OPERATIONAL SYSTEM
+              FOR RESTAURANTS &amp; KITCHENS
             </span>
             <h2 style={{ fontSize: 24, fontWeight: 900, color: '#0F2922', margin: '6px 0 8px' }}>
-              Select your business type
+              Start your free kitchen check
             </h2>
             <p style={{ fontSize: 14, color: '#64748B', margin: 0 }}>
-              Join FoodSafe365 to verify hygiene, complete daily opening checks, and reassure your customers.
+              Pick your business type. Check your kitchen, fix what is wrong, and keep a daily record.
             </p>
           </div>
 
