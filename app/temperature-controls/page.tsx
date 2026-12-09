@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Thermometer, ChevronRight, ChevronLeft, Home } from 'lucide-react';
 
 import GlobalHeader from '@/components/GlobalHeader';
+import NextStepBar from '@/components/NextStepBar';
 
 const controls = [
   ['storage', '🧊', 'Storage', 'Keep chilled, frozen and stored foods at the right temperature and protected from contamination.'],
@@ -26,21 +27,13 @@ export default function TemperatureControls() {
           <span className="muted">Temperature Controls</span>
         </div>
 
-        <p className="eyebrow">PRIORITY FOOD-SAFETY CONTROLS</p>
         <h1>Temperature Controls</h1>
         <p className="lead">
-          Six priority temperature controls that supervisors must check and record daily.
+          Six temperatures to check and record every day.
         </p>
-
-        <div className="notice" style={{ marginTop: 20 }}>
-          <Thermometer size={20} />
-          <div>
-            <strong>FSSAI reference criteria</strong>
-            <p style={{ margin: '4px 0 0' }}>
-              Reference temperatures are derived from applicable FSSAI food-service standards. Recorded measurements directly feed supervisor checks and manager reviews.
-            </p>
-          </div>
-        </div>
+        <p className="muted" style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '12px 0 0', fontSize: 13 }}>
+          <Thermometer size={16} /> Based on FSSAI food-service standards.
+        </p>
 
         <div className="grid" style={{ marginTop: 28 }}>
           {controls.map(([slug, icon, title, summary]) => (
@@ -55,15 +48,8 @@ export default function TemperatureControls() {
           ))}
         </div>
 
-        <div style={{ marginTop: 32, display: 'flex', gap: 12 }}>
-          <Link href="/checks" className="btn primary">
-            Open Today’s Checks
-          </Link>
-          <Link href="/checklist" className="btn secondary">
-            28 Essential Safeguards
-          </Link>
-        </div>
       </div>
+      <NextStepBar href="/checks" label="Start today’s checks" />
     </main>
   );
 }

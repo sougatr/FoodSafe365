@@ -26,6 +26,7 @@ import {
   HeartPulse
 } from 'lucide-react';
 import GlobalHeader from '@/components/GlobalHeader';
+import NextStepBar from '@/components/NextStepBar';
 
 type QuizQuestion = {
   q: string;
@@ -312,46 +313,15 @@ export default function FoSTaCLearningHubPage() {
             marginBottom: 10
           }}>
             <BookOpen size={13} />
-            <span>LEARN BEFORE YOU CHECK</span>
+            <span>QUICK LESSONS</span>
           </div>
           <h1 style={{ fontSize: 'clamp(26px, 3.4vw, 34px)', fontWeight: 900, margin: '0 0 8px', letterSpacing: '-0.02em' }}>
             FoSTaC Learning Hub
           </h1>
           <p style={{ margin: '0 0 16px', fontSize: 15.5, color: '#d1fae5', maxWidth: 680, lineHeight: 1.5 }}>
-            Practical food safety learning modules based on FSSAI FoSTaC Retail &amp; Distribution standards and Schedule 4 hygienic practices.
+            Short lessons. About 2 minutes each.
           </p>
 
-          {/* Core Journey Flow Bar */}
-          <div style={{
-            background: 'rgba(0, 0, 0, 0.2)',
-            borderRadius: 12,
-            padding: '10px 16px',
-            fontSize: 12.5,
-            fontWeight: 700,
-            color: '#a7f3d0',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            overflowX: 'auto',
-            whiteSpace: 'nowrap'
-          }}>
-            <span style={{ color: '#ffffff', fontWeight: 900 }}>JOURNEY:</span>
-            <span>LEARN</span>
-            <span>→</span>
-            <span>RECEIVE</span>
-            <span>→</span>
-            <span>STORE</span>
-            <span>→</span>
-            <span>TEMPERATURE</span>
-            <span>→</span>
-            <span>ALLERGENS</span>
-            <span>→</span>
-            <span>HYGIENE &amp; PEST</span>
-            <span>→</span>
-            <span>DAILY CHECK</span>
-            <span>→</span>
-            <span>ACT &amp; VERIFY</span>
-          </div>
         </div>
 
         {/* ========================================================================= */}
@@ -390,9 +360,6 @@ export default function FoSTaCLearningHubPage() {
               <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0F2922', margin: '0 0 6px' }}>
                 The Danger Zone (5°C to 60°C)
               </h3>
-              <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.45, flex: 1 }}>
-                In warm climates, perishable food left in the temperature danger zone (5°C to 60°C) provides favorable conditions where certain foodborne bacteria such as <em>Salmonella</em> and <em>E. coli</em> can divide as rapidly as every 20 minutes under optimal moisture and nutrient conditions. Perishables like milk, paneer, and poultry must stay refrigerated at ≤5°C.
-              </p>
               <div style={{ background: '#F8FAF6', borderRadius: 8, padding: '8px 10px', fontSize: 11.5, color: '#047857', fontWeight: 600 }}>
                 💡 Key rule: Keep chilled food cold (≤5°C) and hot food steaming (≥65°C).
               </div>
@@ -417,9 +384,6 @@ export default function FoSTaCLearningHubPage() {
               <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0F2922', margin: '0 0 6px' }}>
                 Reused Oil &amp; The 25% TPC Limit
               </h3>
-              <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.45, flex: 1 }}>
-                Heating cooking oil repeatedly causes thermal degradation, forming Total Polar Compounds (TPC). Under FSSAI regulations, cooking oil exceeding 25% TPC must be safely discarded, as degraded oil contains polar breakdown products harmful to cardiovascular and metabolic health.
-              </p>
               <div style={{ background: '#F8FAF6', borderRadius: 8, padding: '8px 10px', fontSize: 11.5, color: '#047857', fontWeight: 600 }}>
                 💡 FSSAI mandates discarding frying oil once TPC crosses 25%.
               </div>
@@ -444,9 +408,6 @@ export default function FoSTaCLearningHubPage() {
               <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0F2922', margin: '0 0 6px' }}>
                 What FDA Inspections Look For
               </h3>
-              <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.45, flex: 1 }}>
-                Recent Maharashtra FDA action reports keep describing the same problems: pests in kitchens, dirty food-preparation areas, poor storage and drainage, equipment that is not cleaned and sanitised, and expired ingredients.
-              </p>
               <div style={{ background: '#F8FAF6', borderRadius: 8, padding: '8px 10px', fontSize: 11.5, color: '#047857', fontWeight: 600 }}>
                 💡 Kitchens that check and record these every day are ready for a visit at any time.
               </div>
@@ -599,19 +560,7 @@ export default function FoSTaCLearningHubPage() {
                   </Link>
                 </div>
 
-                <div style={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: m.color,
-                  marginBottom: 10,
-                  fontStyle: 'italic'
-                }}>
-                  {m.quote}
-                </div>
 
-                <p style={{ fontSize: 13.5, color: '#475569', lineHeight: 1.5, margin: '0 0 14px' }}>
-                  {m.summary}
-                </p>
 
                 {m.scopedLabel && (
                   <div style={{
@@ -628,30 +577,15 @@ export default function FoSTaCLearningHubPage() {
                   </div>
                 )}
 
-                <div style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 8,
-                  background: '#F8FAFC',
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  border: '1px solid #E2E8F0',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: '#64748B'
-                }}>
-                  {m.steps.map((st, i) => (
-                    <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                      <span style={{ color: m.color }}>✓</span> {st}
-                      {i < m.steps.length - 1 && <span style={{ color: '#CBD5E1', marginLeft: 4 }}>•</span>}
-                    </span>
-                  ))}
-                </div>
               </div>
             );
           })}
         </div>
 
+        <details style={{ marginBottom: 28 }}>
+        <summary style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', cursor: 'pointer' }}>
+          More to learn (optional)
+        </summary>
         {/* ========================================================================= */}
         {/* RETAINED SECTION: WHY FOOD CONTAMINATION OCCURS — AND HOW TO PREVENT IT   */}
         {/* ========================================================================= */}
@@ -937,6 +871,7 @@ export default function FoSTaCLearningHubPage() {
             </div>
           </div>
         </section>
+        </details>
 
         {/* EDUCATIONAL GUIDANCE NOTICE */}
         <div style={{
@@ -951,86 +886,11 @@ export default function FoSTaCLearningHubPage() {
         }}>
           <Info size={22} style={{ color: '#64748B', flexShrink: 0, marginTop: 2 }} />
           <div style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.5 }}>
-            <strong style={{ color: '#0F172A', display: 'block', marginBottom: 4 }}>
-              Educational Guidance Notice &amp; Regulatory Context
-            </strong>
-            These lessons provide operational food safety training material based on the FSSAI FoSTaC Training Manuals for Retail &amp; Distribution (Basic Level 1 and Advance Level 2) and Schedule 4 hygienic standards. Reviewing this educational material provides due-diligence assistance for store teams and does not confer official FSSAI certification or prove statutory compliance.
+            Training guide based on FSSAI Schedule 4. It is not an FSSAI certificate or an inspection.
           </div>
         </div>
 
-        {/* READY FOR DAILY CHECK CTA */}
-        <div style={{
-          background: '#ffffff',
-          border: '1.5px solid #059669',
-          borderRadius: 20,
-          padding: '28px',
-          textAlign: 'center',
-          boxShadow: '0 4px 16px rgba(5, 150, 105, 0.1)'
-        }}>
-          <h3 style={{ fontSize: 20, fontWeight: 900, color: '#0F172A', margin: '0 0 6px' }}>
-            Put Food Safety Learning into Practice
-          </h3>
-          <p style={{ fontSize: 14, color: '#64748B', maxWidth: 540, margin: '0 auto 20px', lineHeight: 1.5 }}>
-            Apply FoSTaC principles to daily kitchen hygiene, temperature logging, and food safety checks.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <Link
-              href="/checks"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 10,
-                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
-                color: '#ffffff',
-                padding: '14px 28px',
-                borderRadius: 12,
-                fontSize: 15,
-                fontWeight: 900,
-                textDecoration: 'none',
-                boxShadow: '0 4px 14px rgba(5, 150, 105, 0.25)'
-              }}
-            >
-              <ClipboardCheck size={18} />
-              <span>START DAILY KITCHEN CHECK</span>
-              <ArrowRight size={18} />
-            </Link>
-
-            <Link
-              href="/checklist"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                background: '#ffffff',
-                border: '1.5px solid #CBD5E1',
-                color: '#0F172A',
-                padding: '14px 22px',
-                borderRadius: 12,
-                fontSize: 14.5,
-                fontWeight: 700,
-                textDecoration: 'none'
-              }}
-            >
-              <ShieldCheck size={18} color="#059669" />
-              <span>View Safety Protocols</span>
-            </Link>
-
-            <Link
-              href="/"
-              style={{
-                background: '#f1f5f9',
-                color: '#334155',
-                padding: '14px 22px',
-                borderRadius: 12,
-                fontSize: 14.5,
-                fontWeight: 700,
-                textDecoration: 'none'
-              }}
-            >
-              Return to Home
-            </Link>
-          </div>
-        </div>
+        <NextStepBar href="/onboarding" label="Start free kitchen check" />
       </main>
     </div>
   );

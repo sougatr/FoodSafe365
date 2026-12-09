@@ -196,209 +196,28 @@ export default function Onboarding() {
               Make your restaurant food-safety ready
             </h1>
             <p className="lead muted" style={{ fontSize: 16, margin: 0 }}>
-              Configure your restaurant or club in under 60 seconds with our streamlined 12 Critical Daily Kitchen Checks, optional AI Agent check assistance, and manager review.
+              Three details. Under a minute.
             </p>
 
-            {/* A. Four small feature illustrations: What the restaurant gets immediately */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
-              gap: 12,
-              marginTop: 18
-            }}>
-              {[
-                {
-                  icon: ClipboardCheck,
-                  title: 'Daily safety checks',
-                  desc: 'Digital kitchen checklists and records.',
-                  bg: '#ecfdf5',
-                  border: '#a7f3d0',
-                  iconColor: '#059669'
-                },
-                {
-                  icon: Thermometer,
-                  title: 'Temperature monitoring',
-                  desc: 'Monitor refrigeration and food temperatures.',
-                  bg: '#f0f9ff',
-                  border: '#bae6fd',
-                  iconColor: '#0284c7'
-                },
-                {
-                  icon: QrCode,
-                  title: 'Diner QR feedback',
-                  desc: 'Understand customer hygiene feedback.',
-                  bg: '#fefce8',
-                  border: '#fde047',
-                  iconColor: '#ca8a04'
-                },
-                {
-                  icon: Wrench,
-                  title: 'Find service partners',
-                  desc: 'Connect with relevant food-safety services.',
-                  bg: '#fdf4ff',
-                  border: '#f5d0fe',
-                  iconColor: '#9333ea'
-                }
-              ].map((feat, idx) => {
-                const FeatIcon = feat.icon;
-                return (
-                  <div
-                    key={idx}
-                    style={{
-                      background: '#ffffff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 12,
-                      padding: '12px 14px',
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: 10,
-                      boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03)'
-                    }}
-                  >
-                    <div style={{
-                      width: 34,
-                      height: 34,
-                      borderRadius: 9,
-                      background: feat.bg,
-                      border: `1px solid ${feat.border}`,
-                      color: feat.iconColor,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0
-                    }}>
-                      <FeatIcon size={17} />
-                    </div>
-                    <div>
-                      <strong style={{ fontSize: 13, color: '#0f172a', display: 'block', lineHeight: 1.25 }}>
-                        {feat.title}
-                      </strong>
-                      <span style={{ fontSize: 11.5, color: '#64748b', display: 'block', marginTop: 3, lineHeight: 1.35 }}>
-                        {feat.desc}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
 
-          {/* C. Founding Restaurant Programme Offer */}
+          {/* C. Founding Restaurant Programme Offer (compact; full terms in a toggle) */}
           <div style={{
             background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
             border: '1.5px solid #f59e0b',
             borderRadius: 14,
-            padding: '16px 20px',
-            marginBottom: 22,
-            boxShadow: '0 2px 10px rgba(245, 158, 11, 0.08)'
+            padding: '12px 16px',
+            marginBottom: 22
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-              <div style={{ flex: 1, minWidth: 260 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
-                  <span style={{
-                    fontSize: 10.5,
-                    fontWeight: 900,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
-                    background: '#d97706',
-                    color: '#ffffff',
-                    padding: '2px 8px',
-                    borderRadius: 999
-                  }}>
-                    FOUNDING RESTAURANT PROGRAMME
-                  </span>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: '#92400e' }}>
-                    Join the first 50 FoodSafe365 restaurants
-                  </span>
-                </div>
-                <p style={{ margin: '4px 0 8px', fontSize: 13.5, color: '#78350f', fontWeight: 600, lineHeight: 1.45 }}>
-                  Get guided onboarding, assistance with your initial food-safety setup and priority support during the introductory period.
-                </p>
-                <div style={{ fontSize: 11.5, color: '#92400e', lineHeight: 1.45 }}>
-                  <strong>Pilot Duration &amp; Commercial Terms:</strong> 90-day introductory pilot period with ₹0 setup fee and complimentary platform access for the first 50 participating outlets (no lock-in commitment; standard subscription optional after 90 days). <em>Note: Programme participation provides digital operational management tools and does not constitute FSSAI certification, statutory inspection, or regulatory endorsement.</em>
-                </div>
+            <strong style={{ fontSize: 13.5, color: '#92400e' }}>
+              Founding Restaurant Programme: first 50 restaurants, 90 days free, ₹0 setup.
+            </strong>
+            <details style={{ marginTop: 6 }}>
+              <summary style={{ fontSize: 12, fontWeight: 700, color: '#92400e', cursor: 'pointer' }}>Terms</summary>
+              <div style={{ fontSize: 11.5, color: '#92400e', lineHeight: 1.45, marginTop: 6 }}>
+                <strong>Pilot Duration &amp; Commercial Terms:</strong> 90-day introductory pilot period with ₹0 setup fee and complimentary platform access for the first 50 participating outlets (no lock-in commitment; standard subscription optional after 90 days). Includes guided onboarding, help with your initial food-safety setup and priority support during the introductory period. <em>Note: Programme participation provides digital operational management tools and does not constitute FSSAI certification, statutory inspection, or regulatory endorsement.</em>
               </div>
-            </div>
-          </div>
-
-          {/* Service Provider Switcher Banner */}
-          <div style={{
-            background: '#f0fdf4',
-            border: '1px solid #bbf7d0',
-            borderRadius: 12,
-            padding: '12px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 24,
-            flexWrap: 'wrap',
-            gap: 10
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 18 }}>🛠️</span>
-              <div>
-                <strong style={{ fontSize: 13, color: '#166534', display: 'block' }}>
-                  Are you a Food-Safety Service Provider or Contractor?
-                </strong>
-                <span style={{ fontSize: 12, color: '#15803d' }}>
-                  Pest control, refrigeration technicians, testing labs, or deep cleaning agencies.
-                </span>
-              </div>
-            </div>
-            <Link
-              href="/onboarding/provider"
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                color: '#ffffff',
-                background: '#059669',
-                padding: '6px 12px',
-                borderRadius: 6,
-                textDecoration: 'none'
-              }}
-            >
-              Onboard as Service Partner →
-            </Link>
-          </div>
-
-          {/* Grocery Store Switcher Banner */}
-          <div style={{
-            background: '#eff6ff',
-            border: '1px solid #bfdbfe',
-            borderRadius: 12,
-            padding: '12px 18px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 24,
-            flexWrap: 'wrap',
-            gap: 10
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 18 }}>🛒</span>
-              <div>
-                <strong style={{ fontSize: 13, color: '#1e40af', display: 'block' }}>
-                  Are you a Grocery Store or Retail Supermarket?
-                </strong>
-                <span style={{ fontSize: 12, color: '#2563eb' }}>
-                  Food safety controls for receiving, cold storage, FIFO/FEFO stock rotation &amp; hygiene.
-                </span>
-              </div>
-            </div>
-            <Link
-              href="/onboarding/grocery"
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                color: '#ffffff',
-                background: '#2563eb',
-                padding: '6px 12px',
-                borderRadius: 6,
-                textDecoration: 'none'
-              }}
-            >
-              Onboard as Grocery Store →
-            </Link>
+            </details>
           </div>
 
           <form onSubmit={handleSave}>
@@ -476,6 +295,8 @@ export default function Onboarding() {
               </div>
             </div>
 
+            <details style={{ marginBottom: 24 }}>
+              <summary style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', cursor: 'pointer', marginBottom: 14 }}>More details (optional)</summary>
             {/* Optional Compliance Details */}
             <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 14, padding: '20px 22px', marginBottom: 28 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
@@ -705,6 +526,7 @@ export default function Onboarding() {
               </div>
             </div>
 
+            </details>
             {error && (
               <div className="notice error" style={{ marginBottom: 20 }}>
                 {error}
@@ -729,99 +551,16 @@ export default function Onboarding() {
                   fontWeight: 800
                 }}
               >
-                {saving ? 'Creating Account…' : 'Create My Restaurant Account & Start'} <ArrowRight size={17} />
+                {saving ? 'Creating Account…' : 'Create account &amp; start'} <ArrowRight size={17} />
               </button>
             </div>
+            <p style={{ fontSize: 12.5, color: '#64748b', margin: '18px 0 0', textAlign: 'center' }}>
+              Not a restaurant? <Link href="/onboarding/provider">Service partner</Link> &middot; <Link href="/onboarding/grocery">Grocery store</Link>
+            </p>
           </form>
 
         </div>
 
-        {/* ACCREDITED PARTNERS: Found a problem? FoodSafe365 helps you fix it */}
-        <div className="card" style={{
-          marginTop: 24,
-          background: '#ffffff',
-          border: '1.5px solid #cbd5e1',
-          borderRadius: 20,
-          padding: '28px 32px',
-          boxShadow: 'var(--shadow-sm)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 18 }}>
-            <div>
-              <span style={{
-                background: '#fef3c7',
-                color: '#92400e',
-                border: '1px solid #fde68a',
-                fontSize: 11,
-                fontWeight: 800,
-                padding: '3px 10px',
-                borderRadius: 9999,
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase'
-              }}>
-                ACCREDITED PARTNERS
-              </span>
-              <h2 style={{ fontSize: 24, fontWeight: 900, color: '#0f172a', margin: '6px 0 4px' }}>
-                Found a problem? FoodSafe365 helps you fix it.
-              </h2>
-              <p className="muted" style={{ margin: 0, fontSize: 13.5 }}>
-                Connect with verified service partners to resolve kitchen deviations, maintain equipment, and renew statutory health clearances:
-              </p>
-            </div>
-            <Link
-              href="/providers"
-              className="btn primary"
-              style={{
-                fontSize: 13,
-                padding: '8px 18px',
-                background: '#b45309',
-                borderColor: '#92400e'
-              }}
-            >
-              <Wrench size={15} /> Browse All 14 Provider Categories →
-            </Link>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
-            {[
-              { icon: '🎓', title: 'FoSTaC Training & Hygiene Auditors', desc: 'Ashvamegha Solutions (Sidhant Banura · 9780678548 · sidhant@ashvamegha.in) — Amritsar, Punjab, New Delhi · Certified FoSTaC courses & kitchen hygiene audits.' },
-              { icon: '🪲', title: 'Pest Control Agencies', desc: 'Integrated pest management, numbered bait boxes & monthly service certificates.' },
-              { icon: '🧪', title: 'Food-testing laboratories', desc: 'NABL accredited food & water pathogen screening, swab tests, and chemical assays.' },
-              { icon: '❄️', title: 'Refrigeration/HVAC technicians', desc: '24/7 cold-chain repair, chiller thermostat calibration & kitchen exhaust maintenance.' },
-              { icon: '🩺', title: 'Occupational health providers', desc: 'FSSAI Schedule 4 annual Form 1A medical fitness checkups & recommended food-handler health screenings.' },
-            ].map((p, idx) => (
-              <div
-                key={idx}
-                style={{
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 12,
-                  padding: '14px 16px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between'
-                }}
-              >
-                <div>
-                  <div style={{ fontSize: 24, marginBottom: 8 }}>{p.icon}</div>
-                  <strong style={{ fontSize: 14, color: '#0f172a', display: 'block', marginBottom: 4 }}>
-                    {p.title}
-                  </strong>
-                  <p className="muted" style={{ fontSize: 12.5, lineHeight: 1.45, margin: 0 }}>
-                    {p.desc}
-                  </p>
-                </div>
-                <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #f1f5f9' }}>
-                  <Link
-                    href={`/providers?category=${encodeURIComponent(p.title)}`}
-                    style={{ fontSize: 12, fontWeight: 700, color: '#b45309', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
-                  >
-                    Find Verified Partners <ArrowRight size={12} />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </main>
   );
