@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Bluetooth, BookOpen, CheckCircle2, ChevronLeft, QrCode, ShieldCheck } from 'lucide-react';
 import { FOODSAFE28, CRITICAL_CCP_ITEMS } from '@/lib/foodsafety28';
 import GlobalHeader from '@/components/GlobalHeader';
+import NextStepBar from '@/components/NextStepBar';
 
 export default function Checklist() {
   return (
@@ -14,55 +15,14 @@ export default function Checklist() {
         </Link>
 
         <div className="page-title">
-          <p className="eyebrow">FOODSAFE365 OPERATIONAL PROTOCOL</p>
-          <h1>{CRITICAL_CCP_ITEMS.length} Critical Daily Kitchen Safeguards</h1>
-          <p className="lead">
-            Streamlined to {CRITICAL_CCP_ITEMS.length} critical daily kitchen controls — covering temperature control for receiving fresh rations, cold storage, deep freezer &amp; thawing, internal cooking, hot holding &amp; blast chilling, FIFO &amp; expired rations, frying oil TPC meters, raw/cooked segregation, potable water, pest control, staff medical fitness (Form 1A), and general kitchen hygiene.
-          </p>
-        </div>
-
-        <div className="grid grid2 education-links">
-          <Link href="/food-safety-why" className="card link-card">
-            <ShieldCheck />
-            <div>
-              <p className="eyebrow">LEARN FIRST</p>
-              <h2>FoSTaC Learning Hub</h2>
-              <p className="muted">Learn practical food safety controls, contamination prevention, and operational standards before daily checks.</p>
-            </div>
-            <ArrowRight />
-          </Link>
-          <Link href="/food-safety-framework" className="card link-card">
-            <BookOpen />
-            <div>
-              <p className="eyebrow">UNDERSTAND THE SYSTEM</p>
-              <h2>Food Safety Framework</h2>
-              <p className="muted">See how the {CRITICAL_CCP_ITEMS.length} critical daily safeguards, temperature controls and HACCP fit together.</p>
-            </div>
-            <ArrowRight />
-          </Link>
-        </div>
-
-        <div className="card badge-preview">
-          <div className="badge-icon">
-            <CheckCircle2 />
-          </div>
-          <div>
-            <p className="eyebrow">END-OF-DAY OUTPUT</p>
-            <h2>FoodSafe365 Operational Status</h2>
-            <p className="muted">Operational status is based on actual completed critical checks, manager review, and open corrective actions.</p>
-          </div>
-          <Link className="btn primary" href="/checks">
-            Start today’s 12 checks <ArrowRight size={17} />
-          </Link>
+          <h1>Today&apos;s {CRITICAL_CCP_ITEMS.length} kitchen checks</h1>
+          <p className="lead">About 5 minutes. Tap a check to start.</p>
         </div>
 
         <section className="section-block" style={{ marginTop: 24, marginBottom: 28 }}>
           <div className="section-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div>
               <h2 style={{ fontSize: 20, margin: 0, color: '#0f172a' }}>The 12 Critical Daily Kitchen Checks</h2>
-              <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-                Can be completed manually by the shift supervisor or pre-drafted via AI Agent sensors/OCR for manager sign-off.
-              </p>
             </div>
             <Link
               href="/checks"
@@ -102,12 +62,6 @@ export default function Checklist() {
                       </span>
                     </div>
                     <h3 style={{ fontSize: 15, fontWeight: 800, margin: '2px 0 4px', color: '#0f172a' }}>{ccp.shortTitle}</h3>
-                    <p style={{ margin: '0 0 4px', fontSize: 12.5, color: '#475569' }}>
-                      {x.title}
-                    </p>
-                    <p className="muted" style={{ margin: 0, fontSize: 12 }}>
-                      🤖 {ccp.aiSensorSource} · {x.input === 'temperature' ? 'Temperature measurement' : '1–5 Qualitative Rating'}
-                    </p>
                   </div>
                   <ArrowRight size={18} style={{ color: '#94a3b8' }} />
                 </Link>
@@ -116,6 +70,10 @@ export default function Checklist() {
           </div>
         </section>
 
+        <details style={{ marginTop: 28 }}>
+        <summary style={{ fontWeight: 700, fontSize: 13.5, color: "var(--green-dark)", cursor: "pointer" }}>
+          Advanced options and source note
+        </summary>
         {/* Optional Modules (Moved from Home Page) */}
         <section className="section-block" style={{ marginTop: 36, background: '#ffffff', padding: '28px 24px', borderRadius: 18, border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <div className="section-title" style={{ display: 'block', marginBottom: 18 }}>
@@ -205,7 +163,9 @@ export default function Checklist() {
             </p>
           </div>
         </div>
+        </details>
       </div>
+      <NextStepBar href="/checks" label="Start today’s checks" />
     </main>
   );
 }

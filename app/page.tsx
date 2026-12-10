@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import PracticeVisual from '@/components/PracticeVisual';
 import {
   QrCode,
   ShieldCheck,
@@ -42,12 +43,19 @@ import {
 } from '@/lib/actualRatingsData';
 import { useLanguage } from '@/lib/vernacular';
 
+// Public counters and the public ratings feed stay hidden until there are enough outlets,
+// owner consent and a dispute process. Set to true to show them again.
+const SHOW_PUBLIC_RATINGS_PANEL = false;
+
+// Whether the 5-slide product tour opens by itself on a visitor's first visit.
+const AUTO_SHOW_INTRO_SLIDES = false;
+
 export default function Landing() {
   const router = useRouter();
   const { t, lang } = useLanguage();
 
-  // Mode: "I'm eating out" (default) or "I run a food business"
-  const [activeMode, setActiveMode] = useState<'eating_out' | 'food_business'>('eating_out');
+  // Mode: "I run a food business" (default, owner-first) or "I'm eating out"
+  const [activeMode, setActiveMode] = useState<'eating_out' | 'food_business'>('food_business');
 
   // Search Query
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,8 +165,10 @@ export default function Landing() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      // The 5-slide tour no longer covers the page on first visit; it opens from the
+      // "How FoodSafe365 works" button instead. Set AUTO_SHOW_INTRO_SLIDES to true to restore.
       const seenSlides = localStorage.getItem('foodsafe365_intro_slides_seen_v1');
-      if (!seenSlides) {
+      if (AUTO_SHOW_INTRO_SLIDES && !seenSlides) {
         setShowIntroSlides(true);
       }
 
@@ -1276,31 +1286,6 @@ export default function Landing() {
         paddingRight: 16
       }}>
         <div style={{ maxWidth: 780, margin: '0 auto', textAlign: 'center' }}>
-          {/* Quick Re-open Pill for the 5-Slide Product Tour */}
-          <div style={{ marginBottom: 12 }}>
-            <button
-              type="button"
-              onClick={() => {
-                setIntroSlideIndex(0);
-                setShowIntroSlides(true);
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                background: '#ecfdf5',
-                color: '#047857',
-                border: '1px solid #a7f3d0',
-                borderRadius: 999,
-                padding: '5px 14px',
-                fontSize: 12,
-                fontWeight: 800,
-                cursor: 'pointer'
-              }}
-            >
-              <span>▶ How FoodSafe365 Works for Customers, Restaurants &amp; Service Providers (5 Slides)</span>
-            </button>
-          </div>
           {/* Dynamic Main Headline */}
           <h1 style={{
             fontSize: 'clamp(26px, 5.2vw, 40px)',
@@ -1325,263 +1310,50 @@ export default function Landing() {
             {heroSubline}
           </p>
 
-          {/* TWO LARGE PRIMARY ACTION BUTTONS */}
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: 12,
-            maxWidth: 540,
-            margin: '0 auto 24px'
-          }}>
-            {/* Action 1: Diner */}
-            <button
-              type="button"
-              onClick={() => {
-                setActiveMode('eating_out');
+          {/* ONE PRIMARY ACTION */}
+          <Link
+            href="/quick-check"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 10,
+              minHeight: 56,
+              maxWidth: 420,
+              margin: '0 auto 14px',
+              padding: '14px 20px',
+              borderRadius: 14,
+              fontSize: 17,
+              fontWeight: 800,
+              background: '#059669',
+              color: '#FFFFFF',
+              textDecoration: 'none',
+              boxShadow: '0 6px 20px rgba(5, 150, 105, 0.28)'
+            }}
+          >
+            <span>Take the free 20-question check</span>
+            <ArrowRight size={20} />
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveMode('eating_out');
+              setTimeout(() => {
                 const el = document.getElementById('search-strip');
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-                minHeight: 52,
-                padding: '14px 20px',
-                borderRadius: 14,
-                fontSize: 15.5,
-                fontWeight: 800,
-                cursor: 'pointer',
-                border: activeMode === 'eating_out' ? '2.5px solid #059669' : '1.5px solid #CBD5E1',
-                background: activeMode === 'eating_out' ? '#059669' : '#FFFFFF',
-                color: activeMode === 'eating_out' ? '#FFFFFF' : '#0F2922',
-                boxShadow: activeMode === 'eating_out' ? '0 6px 20px rgba(5, 150, 105, 0.28)' : '0 2px 6px rgba(0,0,0,0.03)',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <span style={{ fontSize: 19 }}>🍽️</span>
-              <span>{t('landing.eatingOut')}</span>
-            </button>
-
-            {/* Action 2: Food Business */}
-            <button
-              type="button"
-              onClick={() => {
-                setActiveMode('food_business');
-                const el = document.getElementById('business-picker');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 10,
-                minHeight: 52,
-                padding: '14px 20px',
-                borderRadius: 14,
-                fontSize: 15.5,
-                fontWeight: 800,
-                cursor: 'pointer',
-                border: activeMode === 'food_business' ? '2.5px solid #0F2922' : '1.5px solid #CBD5E1',
-                background: activeMode === 'food_business' ? '#0F2922' : '#FFFFFF',
-                color: activeMode === 'food_business' ? '#FFFFFF' : '#0F2922',
-                boxShadow: activeMode === 'food_business' ? '0 6px 20px rgba(15, 41, 34, 0.28)' : '0 2px 6px rgba(0,0,0,0.03)',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <span style={{ fontSize: 19 }}>🏪</span>
-              <span>{t('landing.foodBusiness')}</span>
-            </button>
-          </div>
-
-          {/* CATCHY DUAL PERSPECTIVE VALUE PROP: Customer & Restaurant Manager */}
-          <div style={{
-            background: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)',
-            border: '1.5px solid #E2E8F0',
-            borderRadius: 18,
-            padding: '14px 18px',
-            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.04)',
-            maxWidth: 780,
-            margin: '0 auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 14,
-            textAlign: 'left'
-          }}>
-            {/* Perspective A: As Customer */}
-            <div
-              onClick={() => {
-                setActiveMode('eating_out');
-                const input = document.getElementById('search-input');
-                if (input) {
-                  input.focus();
-                  input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                cursor: 'pointer',
-                padding: '12px 14px',
-                borderRadius: 14,
-                background: '#FFFFFF',
-                border: '1px solid #E2E8F0',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
-                transition: 'all 0.15s ease'
-              }}
-              title="Click to search and rate restaurant hygiene"
-            >
-              <div style={{
-                width: 44,
-                height: 44,
-                borderRadius: 12,
-                background: 'rgba(5, 150, 105, 0.12)',
-                color: '#059669',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                fontSize: 22
-              }}>
-                ⭐
+              }, 50);
+            }}
+            style={{ background: 'none', border: 'none', color: '#475569', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer', padding: 8 }}
+          >
+            I&apos;m eating out
+          </button>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, maxWidth: 420, margin: '18px auto 0' }}>
+            {([['probe', 'Check'], ['handwash', 'Fix'], ['records', 'Record']] as const).map(([k, label]) => (
+              <div key={k}>
+                <PracticeVisual name={k} height={84} rounded={12} />
+                <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', marginTop: 6 }}>{label}</div>
               </div>
-              <div style={{ flex: 1 }}>
-                <span style={{
-                  display: 'inline-block',
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                  color: '#059669',
-                  background: 'rgba(5, 150, 105, 0.1)',
-                  padding: '2px 8px',
-                  borderRadius: 6,
-                  marginBottom: 3
-                }}>
-                  As a Customer
-                </span>
-                <strong style={{ display: 'block', fontSize: 14.5, color: '#0F2922', fontWeight: 800, lineHeight: 1.25 }}>
-                  Rate the Hygiene Maintenance
-                </strong>
-                <span style={{ fontSize: 11.5, color: '#64748B', display: 'block', marginTop: 2 }}>
-                  Check verified logs &amp; rate food safety in seconds →
-                </span>
-              </div>
-            </div>
-
-            {/* Perspective B: As Restaurant Manager */}
-            <div
-              onClick={() => {
-                setActiveMode('food_business');
-                const picker = document.getElementById('business-picker');
-                if (picker) {
-                  picker.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                } else {
-                  window.location.href = '/login';
-                }
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                cursor: 'pointer',
-                padding: '12px 14px',
-                borderRadius: 14,
-                background: '#FFFFFF',
-                border: '1px solid #FEF08A',
-                boxShadow: '0 2px 8px rgba(234, 179, 8, 0.08)',
-                transition: 'all 0.15s ease'
-              }}
-              title="Click to manage kitchen and display the golden FoodSafe365 badge"
-            >
-              <div style={{
-                width: 44,
-                height: 44,
-                borderRadius: 12,
-                background: 'linear-gradient(135deg, #FEF08A 0%, #FDE047 100%)',
-                color: '#854D0E',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                fontSize: 22,
-                boxShadow: '0 2px 6px rgba(202, 138, 4, 0.2)'
-              }}>
-                🏆
-              </div>
-              <div style={{ flex: 1 }}>
-                <span style={{
-                  display: 'inline-block',
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                  color: '#854D0E',
-                  background: '#FEF9C3',
-                  padding: '2px 8px',
-                  borderRadius: 6,
-                  marginBottom: 3
-                }}>
-                  As Restaurant Manager
-                </span>
-                <strong style={{ display: 'block', fontSize: 14.5, color: '#0F2922', fontWeight: 800, lineHeight: 1.25 }}>
-                  Display FoodSafe365 Operational Status
-                </strong>
-                <span style={{ fontSize: 11.5, color: '#64748B', display: 'block', marginTop: 2 }}>
-                  Run daily digital audits &amp; showcase verified operational status →
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Direct Pathway to Verified Service Providers */}
-          <div style={{
-            maxWidth: 780,
-            margin: '14px auto 0',
-            padding: '12px 18px',
-            background: 'linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%)',
-            border: '1.5px solid #A7F3D0',
-            borderRadius: 14,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 12,
-            boxShadow: '0 2px 8px rgba(5, 150, 105, 0.05)',
-            textAlign: 'left'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 22 }}>🏢</span>
-              <div>
-                <strong style={{ display: 'block', fontSize: 13.5, color: '#065F46', fontWeight: 800 }}>
-                  Need Accredited Hygiene &amp; Compliance Partners?
-                </strong>
-                <span style={{ fontSize: 12, color: '#475569' }}>
-                  Explore verified FoSTaC training &amp; hygiene auditors (incl. Ashvamegha Solutions), HACCP video training, NABL water testing labs, pest control, and cold-chain technicians.
-                </span>
-              </div>
-            </div>
-            <Link
-              href="/providers"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                background: '#059669',
-                color: '#ffffff',
-                fontSize: 12.5,
-                fontWeight: 800,
-                padding: '8px 14px',
-                borderRadius: 8,
-                textDecoration: 'none',
-                whiteSpace: 'nowrap',
-                boxShadow: '0 2px 6px rgba(5, 150, 105, 0.25)'
-              }}
-            >
-              <span>View Service Providers</span>
-              <ArrowRight size={14} />
-            </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -1669,6 +1441,7 @@ export default function Landing() {
           </form>
 
           {/* LIVE AUDIT & RATING METRICS STRIP: Number of rated restaurants, customers, present rating, and Golden Badge status */}
+          {SHOW_PUBLIC_RATINGS_PANEL && (
           <div style={{
             marginTop: 4,
             marginBottom: 16,
@@ -2035,6 +1808,7 @@ export default function Landing() {
               </div>
             </div>
           </div>
+          )}
 
           {/* If user has not typed in search, keep page clean at search bar without example restaurant cards */}
           {!searchQuery.trim() ? (
@@ -2484,13 +2258,13 @@ export default function Landing() {
               textTransform: 'uppercase',
               letterSpacing: '0.06em'
             }}>
-              FOOD BUSINESS OPERATIONAL SYSTEM
+              FOR RESTAURANTS &amp; KITCHENS
             </span>
             <h2 style={{ fontSize: 24, fontWeight: 900, color: '#0F2922', margin: '6px 0 8px' }}>
-              Select your business type
+              Start your free kitchen check
             </h2>
             <p style={{ fontSize: 14, color: '#64748B', margin: 0 }}>
-              Join FoodSafe365 to verify hygiene, complete daily opening checks, and reassure your customers.
+              Pick your business type. Check your kitchen, fix what is wrong, and keep a daily record.
             </p>
           </div>
 

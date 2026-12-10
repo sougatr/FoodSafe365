@@ -26,6 +26,145 @@ import {
   HeartPulse
 } from 'lucide-react';
 import GlobalHeader from '@/components/GlobalHeader';
+import NextStepBar from '@/components/NextStepBar';
+
+type QuizQuestion = {
+  q: string;
+  options: string[];
+  answer: number;
+  why: string;
+};
+
+const KITCHEN_QUIZ: QuizQuestion[] = [
+  {
+    q: '1. When must frying oil be thrown away?',
+    options: ['At 10% TPC', 'At 25% TPC (FSSAI limit)', 'At 50% TPC', 'There is no limit'],
+    answer: 1,
+    why: 'FSSAI sets the limit at 25% Total Polar Compounds (TPC). Test your oil and record the reading.'
+  },
+  {
+    q: '2. Between 5°C and 60°C (the "Danger Zone"), how fast can bacteria double?',
+    options: ['Every 24 hours', 'Every 4 hours', 'Every 20 minutes', 'They do not double'],
+    answer: 2,
+    why: 'In good conditions bacteria can double about every 20 minutes. Keep cold food cold and hot food hot.'
+  },
+  {
+    q: '3. Must a food business display its FSSAI licence or registration?',
+    options: [
+      'Yes, where customers can see it',
+      'Only when an inspector asks',
+      'Only 5-star hotels',
+      'No, keeping it in a drawer is fine'
+    ],
+    answer: 0,
+    why: 'The FSSAI licence or registration must be displayed at the premises.'
+  }
+];
+
+function KitchenQuiz() {
+  const [picked, setPicked] = useState<(number | null)[]>(KITCHEN_QUIZ.map(() => null));
+  const answered = picked.filter((p) => p !== null).length;
+  const score = picked.filter((p, i) => p === KITCHEN_QUIZ[i].answer).length;
+  const done = answered === KITCHEN_QUIZ.length;
+
+  return (
+    <div style={{
+      background: 'linear-gradient(135deg, #17231F 0%, #0F2922 100%)',
+      borderRadius: 20,
+      padding: '24px 28px',
+      color: '#ffffff',
+      marginBottom: 36,
+      boxShadow: '0 8px 24px rgba(0,0,0,0.12)'
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
+        <span style={{ background: '#10B981', color: '#0F2922', padding: '2px 8px', borderRadius: 9999, fontSize: 11, fontWeight: 800 }}>
+          QUICK QUIZ
+        </span>
+        <span style={{ fontSize: 12, color: '#94A3B8' }}>60 seconds &middot; 3 questions</span>
+      </div>
+      <h2 style={{ fontSize: 20, fontWeight: 900, margin: '0 0 6px' }}>
+        Is your kitchen ready?
+      </h2>
+      <p style={{ fontSize: 13, color: '#CBD5E1', margin: '0 0 20px', maxWidth: 640 }}>
+        Three questions every kitchen should be able to answer.
+      </p>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {KITCHEN_QUIZ.map((item, qi) => {
+          const choice = picked[qi];
+          const locked = choice !== null;
+          return (
+            <div key={qi} style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <strong style={{ display: 'block', fontSize: 14, color: '#ffffff', marginBottom: 10 }}>
+                {item.q}
+              </strong>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
+                {item.options.map((text, oi) => {
+                  const isPicked = choice === oi;
+                  const isRight = oi === item.answer;
+                  const showRight = locked && isRight;
+                  const showWrong = locked && isPicked && !isRight;
+                  return (
+                    <button
+                      key={oi}
+                      type="button"
+                      disabled={locked}
+                      aria-pressed={isPicked}
+                      onClick={() => setPicked((prev) => prev.map((p, i) => (i === qi ? oi : p)))}
+                      style={{
+                        background: showRight ? 'rgba(16, 185, 129, 0.2)' : showWrong ? 'rgba(239, 68, 68, 0.18)' : 'rgba(255,255,255,0.05)',
+                        border: showRight ? '1.5px solid #10B981' : showWrong ? '1.5px solid #EF4444' : '1px solid rgba(255,255,255,0.15)',
+                        color: showRight ? '#34D399' : showWrong ? '#FCA5A5' : '#E2E8F0',
+                        padding: '10px 14px',
+                        borderRadius: 10,
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        cursor: locked ? 'default' : 'pointer',
+                        textAlign: 'left'
+                      }}
+                    >
+                      {text}{showRight ? ' \u2713' : ''}{showWrong ? ' \u2717' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+              {locked && (
+                <p style={{ margin: '10px 0 0', fontSize: 12.5, color: '#CBD5E1', lineHeight: 1.45 }}>
+                  {choice === item.answer ? 'Correct. ' : 'Not quite. '}{item.why}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {done && (
+        <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <strong style={{ fontSize: 15 }}>
+            You scored {score} out of {KITCHEN_QUIZ.length}.
+          </strong>
+          <button
+            type="button"
+            onClick={() => setPicked(KITCHEN_QUIZ.map(() => null))}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(255,255,255,0.3)',
+              color: '#ffffff',
+              padding: '8px 14px',
+              borderRadius: 10,
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: 'pointer'
+            }}
+          >
+            Try again
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 export default function FoSTaCLearningHubPage() {
   const [filter, setFilter] = useState<'all' | 'core' | 'prep'>('all');
@@ -68,8 +207,8 @@ export default function FoSTaCLearningHubPage() {
       icon: Thermometer,
       href: '/grocery/learn/temperature',
       quote: '“Temperature control helps keep food safe and maintain quality.”',
-      summary: 'Understand the three daily concepts: CHECK, RECORD, ACT, followed by the corrective sequence: CHECK → ACT → RECORD → VERIFY.',
-      steps: ['Measure temperature', 'Record results twice daily', 'Act if out of spec', 'Check → Act → Record → Verify sequence', 'Calibrate instruments'],
+      summary: 'Three simple habits every day: Check the temperature, Fix it if it is wrong, and Record what you did.',
+      steps: ['Measure temperature', 'Record results twice daily', 'Fix it if out of range', 'Check → Fix → Record', 'Calibrate instruments'],
       cta: 'Open Lesson: Control Temperature',
       scoped: false
     },
@@ -174,46 +313,15 @@ export default function FoSTaCLearningHubPage() {
             marginBottom: 10
           }}>
             <BookOpen size={13} />
-            <span>LEARN BEFORE YOU CHECK</span>
+            <span>QUICK LESSONS</span>
           </div>
           <h1 style={{ fontSize: 'clamp(26px, 3.4vw, 34px)', fontWeight: 900, margin: '0 0 8px', letterSpacing: '-0.02em' }}>
             FoSTaC Learning Hub
           </h1>
           <p style={{ margin: '0 0 16px', fontSize: 15.5, color: '#d1fae5', maxWidth: 680, lineHeight: 1.5 }}>
-            Practical food safety learning modules based on FSSAI FoSTaC Retail &amp; Distribution standards and Schedule 4 hygienic practices.
+            Short lessons. About 2 minutes each.
           </p>
 
-          {/* Core Journey Flow Bar */}
-          <div style={{
-            background: 'rgba(0, 0, 0, 0.2)',
-            borderRadius: 12,
-            padding: '10px 16px',
-            fontSize: 12.5,
-            fontWeight: 700,
-            color: '#a7f3d0',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            overflowX: 'auto',
-            whiteSpace: 'nowrap'
-          }}>
-            <span style={{ color: '#ffffff', fontWeight: 900 }}>JOURNEY:</span>
-            <span>LEARN</span>
-            <span>→</span>
-            <span>RECEIVE</span>
-            <span>→</span>
-            <span>STORE</span>
-            <span>→</span>
-            <span>TEMPERATURE</span>
-            <span>→</span>
-            <span>ALLERGENS</span>
-            <span>→</span>
-            <span>HYGIENE &amp; PEST</span>
-            <span>→</span>
-            <span>DAILY CHECK</span>
-            <span>→</span>
-            <span>ACT &amp; VERIFY</span>
-          </div>
         </div>
 
         {/* ========================================================================= */}
@@ -252,9 +360,6 @@ export default function FoSTaCLearningHubPage() {
               <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0F2922', margin: '0 0 6px' }}>
                 The Danger Zone (5°C to 60°C)
               </h3>
-              <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.45, flex: 1 }}>
-                In warm climates, perishable food left in the temperature danger zone (5°C to 60°C) provides favorable conditions where certain foodborne bacteria such as <em>Salmonella</em> and <em>E. coli</em> can divide as rapidly as every 20 minutes under optimal moisture and nutrient conditions. Perishables like milk, paneer, and poultry must stay refrigerated at ≤5°C.
-              </p>
               <div style={{ background: '#F8FAF6', borderRadius: 8, padding: '8px 10px', fontSize: 11.5, color: '#047857', fontWeight: 600 }}>
                 💡 Key rule: Keep chilled food cold (≤5°C) and hot food steaming (≥65°C).
               </div>
@@ -279,9 +384,6 @@ export default function FoSTaCLearningHubPage() {
               <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0F2922', margin: '0 0 6px' }}>
                 Reused Oil &amp; The 25% TPC Limit
               </h3>
-              <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.45, flex: 1 }}>
-                Heating cooking oil repeatedly causes thermal degradation, forming Total Polar Compounds (TPC). Under FSSAI regulations, cooking oil exceeding 25% TPC must be safely discarded, as degraded oil contains polar breakdown products harmful to cardiovascular and metabolic health.
-              </p>
               <div style={{ background: '#F8FAF6', borderRadius: 8, padding: '8px 10px', fontSize: 11.5, color: '#047857', fontWeight: 600 }}>
                 💡 FSSAI mandates discarding frying oil once TPC crosses 25%.
               </div>
@@ -300,17 +402,14 @@ export default function FoSTaCLearningHubPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <span style={{ fontSize: 24 }}>📋</span>
                 <span style={{ fontSize: 11, fontWeight: 800, color: '#7C3AED', background: '#F5F3FF', padding: '2px 8px', borderRadius: 9999 }}>
-                  FDA CRACKDOWN
+                  INSPECTIONS
                 </span>
               </div>
               <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0F2922', margin: '0 0 6px' }}>
-                What FDA Surprise Raids Look For
+                What FDA Inspections Look For
               </h3>
-              <p style={{ fontSize: 13, color: '#475569', margin: '0 0 12px', lineHeight: 1.45, flex: 1 }}>
-                Surprise inspections by Tukaram Munde, IAS, focus on 4 uncompromised points: fridge temperatures, non-reused oil, medical fitness certs for cooks, and absence of synthetic food colorings.
-              </p>
               <div style={{ background: '#F8FAF6', borderRadius: 8, padding: '8px 10px', fontSize: 11.5, color: '#047857', fontWeight: 600 }}>
-                💡 Clean kitchens log these daily and don't fear surprise audits.
+                💡 Kitchens that check and record these every day are ready for a visit at any time.
               </div>
             </div>
           </div>
@@ -319,128 +418,7 @@ export default function FoSTaCLearningHubPage() {
         {/* ========================================================================= */}
         {/* INTERACTIVE 60-SECOND FOOD SAFETY IQ QUIZ */}
         {/* ========================================================================= */}
-        <div style={{
-          background: 'linear-gradient(135deg, #17231F 0%, #0F2922 100%)',
-          borderRadius: 20,
-          padding: '24px 28px',
-          color: '#ffffff',
-          marginBottom: 36,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-            <span style={{ background: '#10B981', color: '#0F2922', padding: '2px 8px', borderRadius: 9999, fontSize: 11, fontWeight: 800 }}>
-              TEST YOUR KNOWLEDGE
-            </span>
-            <span style={{ fontSize: 12, color: '#94A3B8' }}>60 Seconds · 3 Questions</span>
-          </div>
-          <h2 style={{ fontSize: 20, fontWeight: 900, margin: '0 0 6px' }}>
-            Interactive Food Safety IQ Quiz
-          </h2>
-          <p style={{ fontSize: 13, color: '#CBD5E1', margin: '0 0 20px', maxWidth: 640 }}>
-            Know your rights as a diner and learn the standards that protect your health before ordering.
-          </p>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            {/* Question 1 */}
-            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ display: 'block', fontSize: 14, color: '#ffffff', marginBottom: 10 }}>
-                1. What is the maximum legal Total Polar Materials (TPM) allowed in cooking oil before it must be discarded?
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
-                {[
-                  { text: '10% TPM', correct: false },
-                  { text: '25% TPM (FSSAI Limit)', correct: true },
-                  { text: '50% TPM', correct: false },
-                  { text: 'No legal limit', correct: false }
-                ].map((opt, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    style={{
-                      background: opt.correct ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.05)',
-                      border: opt.correct ? '1.5px solid #10B981' : '1px solid rgba(255,255,255,0.15)',
-                      color: opt.correct ? '#10B981' : '#E2E8F0',
-                      padding: '10px 14px',
-                      borderRadius: 10,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
-                  >
-                    {opt.text} {opt.correct && '✓ (Correct)'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Question 2 */}
-            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ display: 'block', fontSize: 14, color: '#ffffff', marginBottom: 10 }}>
-                2. In the "Danger Zone" (5°C to 60°C), how fast do foodborne bacteria double?
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
-                {[
-                  { text: 'Every 24 hours', correct: false },
-                  { text: 'Every 4 hours', correct: false },
-                  { text: 'Every 20 minutes', correct: true },
-                  { text: 'Bacteria do not double', correct: false }
-                ].map((opt, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    style={{
-                      background: opt.correct ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.05)',
-                      border: opt.correct ? '1.5px solid #10B981' : '1px solid rgba(255,255,255,0.15)',
-                      color: opt.correct ? '#10B981' : '#E2E8F0',
-                      padding: '10px 14px',
-                      borderRadius: 10,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
-                  >
-                    {opt.text} {opt.correct && '✓ (Correct)'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Question 3 */}
-            <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px', border: '1px solid rgba(255,255,255,0.1)' }}>
-              <strong style={{ display: 'block', fontSize: 14, color: '#ffffff', marginBottom: 10 }}>
-                3. Can a customer ask a restaurant to display or verify their FSSAI license?
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
-                {[
-                  { text: 'Yes, mandatory by law to display', correct: true },
-                  { text: 'No, only police can ask', correct: false },
-                  { text: 'Only at 5-star hotels', correct: false },
-                  { text: 'Only during FDA raids', correct: false }
-                ].map((opt, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    style={{
-                      background: opt.correct ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.05)',
-                      border: opt.correct ? '1.5px solid #10B981' : '1px solid rgba(255,255,255,0.15)',
-                      color: opt.correct ? '#10B981' : '#E2E8F0',
-                      padding: '10px 14px',
-                      borderRadius: 10,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      textAlign: 'left'
-                    }}
-                  >
-                    {opt.text} {opt.correct && '✓ (Correct)'}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <KitchenQuiz />
 
         {/* ACTIVITY-BASED FILTER TABS */}
         <div style={{
@@ -582,19 +560,7 @@ export default function FoSTaCLearningHubPage() {
                   </Link>
                 </div>
 
-                <div style={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: m.color,
-                  marginBottom: 10,
-                  fontStyle: 'italic'
-                }}>
-                  {m.quote}
-                </div>
 
-                <p style={{ fontSize: 13.5, color: '#475569', lineHeight: 1.5, margin: '0 0 14px' }}>
-                  {m.summary}
-                </p>
 
                 {m.scopedLabel && (
                   <div style={{
@@ -611,30 +577,15 @@ export default function FoSTaCLearningHubPage() {
                   </div>
                 )}
 
-                <div style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 8,
-                  background: '#F8FAFC',
-                  padding: '10px 14px',
-                  borderRadius: 10,
-                  border: '1px solid #E2E8F0',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: '#64748B'
-                }}>
-                  {m.steps.map((st, i) => (
-                    <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                      <span style={{ color: m.color }}>✓</span> {st}
-                      {i < m.steps.length - 1 && <span style={{ color: '#CBD5E1', marginLeft: 4 }}>•</span>}
-                    </span>
-                  ))}
-                </div>
               </div>
             );
           })}
         </div>
 
+        <details style={{ marginBottom: 28 }}>
+        <summary style={{ fontSize: 15, fontWeight: 800, color: '#0F172A', cursor: 'pointer' }}>
+          More to learn (optional)
+        </summary>
         {/* ========================================================================= */}
         {/* RETAINED SECTION: WHY FOOD CONTAMINATION OCCURS — AND HOW TO PREVENT IT   */}
         {/* ========================================================================= */}
@@ -920,6 +871,7 @@ export default function FoSTaCLearningHubPage() {
             </div>
           </div>
         </section>
+        </details>
 
         {/* EDUCATIONAL GUIDANCE NOTICE */}
         <div style={{
@@ -934,86 +886,11 @@ export default function FoSTaCLearningHubPage() {
         }}>
           <Info size={22} style={{ color: '#64748B', flexShrink: 0, marginTop: 2 }} />
           <div style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.5 }}>
-            <strong style={{ color: '#0F172A', display: 'block', marginBottom: 4 }}>
-              Educational Guidance Notice &amp; Regulatory Context
-            </strong>
-            These lessons provide operational food safety training material based on the FSSAI FoSTaC Training Manuals for Retail &amp; Distribution (Basic Level 1 and Advance Level 2) and Schedule 4 hygienic standards. Reviewing this educational material provides due-diligence assistance for store teams and does not confer official FSSAI certification or prove statutory compliance.
+            Training guide based on FSSAI Schedule 4. It does not confer official FSSAI certification or prove statutory compliance.
           </div>
         </div>
 
-        {/* READY FOR DAILY CHECK CTA */}
-        <div style={{
-          background: '#ffffff',
-          border: '1.5px solid #059669',
-          borderRadius: 20,
-          padding: '28px',
-          textAlign: 'center',
-          boxShadow: '0 4px 16px rgba(5, 150, 105, 0.1)'
-        }}>
-          <h3 style={{ fontSize: 20, fontWeight: 900, color: '#0F172A', margin: '0 0 6px' }}>
-            Put Food Safety Learning into Practice
-          </h3>
-          <p style={{ fontSize: 14, color: '#64748B', maxWidth: 540, margin: '0 auto 20px', lineHeight: 1.5 }}>
-            Apply FoSTaC principles to daily kitchen hygiene, temperature logging, and food safety checks.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <Link
-              href="/checks"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 10,
-                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
-                color: '#ffffff',
-                padding: '14px 28px',
-                borderRadius: 12,
-                fontSize: 15,
-                fontWeight: 900,
-                textDecoration: 'none',
-                boxShadow: '0 4px 14px rgba(5, 150, 105, 0.25)'
-              }}
-            >
-              <ClipboardCheck size={18} />
-              <span>START DAILY KITCHEN CHECK</span>
-              <ArrowRight size={18} />
-            </Link>
-
-            <Link
-              href="/checklist"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                background: '#ffffff',
-                border: '1.5px solid #CBD5E1',
-                color: '#0F172A',
-                padding: '14px 22px',
-                borderRadius: 12,
-                fontSize: 14.5,
-                fontWeight: 700,
-                textDecoration: 'none'
-              }}
-            >
-              <ShieldCheck size={18} color="#059669" />
-              <span>View Safety Protocols</span>
-            </Link>
-
-            <Link
-              href="/"
-              style={{
-                background: '#f1f5f9',
-                color: '#334155',
-                padding: '14px 22px',
-                borderRadius: 12,
-                fontSize: 14.5,
-                fontWeight: 700,
-                textDecoration: 'none'
-              }}
-            >
-              Return to Home
-            </Link>
-          </div>
-        </div>
+        <NextStepBar href="/quick-check" label="Take the free 20-question check" />
       </main>
     </div>
   );

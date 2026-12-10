@@ -23,6 +23,7 @@ import {
   Info
 } from 'lucide-react';
 import GlobalHeader from '@/components/GlobalHeader';
+import NextStepBar from '@/components/NextStepBar';
 
 // Visual examples of service providers with clear icons
 const PROVIDER_EXAMPLES = [
@@ -175,149 +176,25 @@ export default function ProvidersPage() {
       <GlobalHeader />
 
       <main style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 16px 80px' }}>
-        {/* Hero Section */}
-        <div
-          style={{
-            background: 'linear-gradient(135deg, #064E3B 0%, #047857 60%, #059669 100%)',
-            borderRadius: 18,
-            padding: '36px 24px',
-            color: '#ffffff',
-            boxShadow: '0 8px 24px rgba(4, 120, 87, 0.2)',
-            marginBottom: 32,
-            textAlign: 'center'
-          }}
-        >
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              background: 'rgba(255, 255, 255, 0.15)',
-              backdropFilter: 'blur(8px)',
-              padding: '6px 14px',
-              borderRadius: 20,
-              fontSize: 12.5,
-              fontWeight: 800,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              marginBottom: 16
-            }}
-          >
-            <ShieldCheck size={16} />
-            <span>Service Provider Directory &amp; Onboarding</span>
-          </div>
-
-          <h1
-            style={{
-              fontSize: 'clamp(24px, 4vw, 36px)',
-              fontWeight: 900,
-              lineHeight: 1.25,
-              margin: '0 0 12px',
-              letterSpacing: '-0.02em'
-            }}
-          >
-            Partner with FoodSafe365
+        <div style={{ textAlign: 'center', padding: '8px 0 24px' }}>
+          <h1 style={{ fontSize: 'clamp(24px, 5vw, 34px)', fontWeight: 900, margin: '0 0 8px', letterSpacing: '-0.02em' }}>
+            Need a food-safety partner?
           </h1>
-
-          <p
-            style={{
-              fontSize: 'clamp(14px, 2vw, 17px)',
-              color: 'rgba(255, 255, 255, 0.9)',
-              maxWidth: 720,
-              margin: '0 auto 24px',
-              lineHeight: 1.6
-            }}
-          >
-            Are you a pest control vendor, testing laboratory, HVAC technician, oil recycler, or hygiene expert?
-            Connect with commercial kitchens and grocery stores looking for verified safety partners.
+          <p style={{ fontSize: 16, color: '#475569', margin: '0 auto 12px', maxWidth: 520 }}>
+            Training, pest control, water testing and repairs. Call one below.
           </p>
-
-          {/* Quick Direct Email Banner */}
-          <div
-            style={{
-              display: 'inline-flex',
-              flexWrap: 'wrap',
-              gap: 12,
-              justifyContent: 'center',
-              alignItems: 'center'
-            }}
+          <button
+            type="button"
+            onClick={() => { const d = document.getElementById('join') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } }}
+            style={{ background: 'none', border: 'none', color: '#475569', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer', padding: 8 }}
           >
-            <a
-              href="mailto:foodsafe365@gmail.com?subject=Service%20Provider%20Onboarding%20-%20FoodSafe365"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                background: '#ffffff',
-                color: '#064E3B',
-                padding: '12px 22px',
-                borderRadius: 10,
-                fontSize: 14.5,
-                fontWeight: 800,
-                textDecoration: 'none',
-                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-                transition: 'transform 0.15s ease'
-              }}
-            >
-              <Mail size={18} />
-              <span>Email Us Directly: foodsafe365@gmail.com</span>
-            </a>
-
-            <a
-              href="tel:+918356055834"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                background: 'rgba(255, 255, 255, 0.2)',
-                color: '#ffffff',
-                padding: '12px 18px',
-                borderRadius: 10,
-                fontSize: 14,
-                fontWeight: 700,
-                textDecoration: 'none',
-                border: '1px solid rgba(255, 255, 255, 0.3)'
-              }}
-            >
-              <Phone size={16} />
-              <span>Support Desk: 8356055834</span>
-            </a>
-          </div>
+            I&apos;m a service provider
+          </button>
         </div>
 
         {/* Section: Verified Service Providers Directory */}
         <section style={{ marginBottom: 44 }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 12,
-            marginBottom: 20
-          }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 20 }}>🏢</span>
-                <h2 style={{ fontSize: 24, fontWeight: 900, margin: 0, color: 'var(--text, #0F172A)' }}>
-                  Verified Food-Safety Service Providers
-                </h2>
-              </div>
-              <p style={{ margin: '6px 0 0', fontSize: 14.5, color: '#64748B' }}>
-                Accredited compliance partners providing HACCP training, pest control, water testing, and kitchen equipment services across India.
-              </p>
-            </div>
-            <span style={{
-              fontSize: 12,
-              fontWeight: 800,
-              color: '#059669',
-              background: '#ECFDF5',
-              border: '1px solid #A7F3D0',
-              padding: '4px 12px',
-              borderRadius: 999
-            }}>
-              ● Verified Network
-            </span>
-          </div>
+          <h2 style={{ fontSize: 22, fontWeight: 900, margin: '0 0 16px', color: 'var(--text, #0F172A)' }}>Partners you can call</h2>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
             {/* FEATURED PARTNER 1: Innovative WELLNESS SCULPTORS PVT LTD */}
@@ -334,23 +211,6 @@ export default function ProvidersPage() {
                 position: 'relative'
               }}
             >
-              <div style={{
-                position: 'absolute',
-                top: 16,
-                right: 16,
-                background: '#059669',
-                color: '#ffffff',
-                fontSize: 11,
-                fontWeight: 800,
-                padding: '3px 9px',
-                borderRadius: 999,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4
-              }}>
-                <CheckCircle2 size={12} />
-                <span>VERIFIED PARTNER</span>
-              </div>
 
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
@@ -474,23 +334,6 @@ export default function ProvidersPage() {
                 position: 'relative'
               }}
             >
-              <div style={{
-                position: 'absolute',
-                top: 16,
-                right: 16,
-                background: '#059669',
-                color: '#ffffff',
-                fontSize: 11,
-                fontWeight: 800,
-                padding: '3px 9px',
-                borderRadius: 999,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4
-              }}>
-                <CheckCircle2 size={12} />
-                <span>VERIFIED PARTNER</span>
-              </div>
 
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
@@ -806,6 +649,8 @@ export default function ProvidersPage() {
           </div>
         </section>
 
+        <details id="join" style={{ marginTop: 8 }}>
+          <summary style={{ fontSize: 15, fontWeight: 800, cursor: 'pointer', padding: '12px 0' }}>Are you a service provider? Join the list</summary>
         {/* Section 1: Who Can Onboard (Examples + Open to Anyone) */}
         <section style={{ marginBottom: 40 }}>
           <div style={{ marginBottom: 18 }}>
@@ -813,7 +658,7 @@ export default function ProvidersPage() {
               Who Can Onboard?
             </h2>
             <p style={{ margin: 0, fontSize: 14.5, color: '#64748B' }}>
-              We partner with all verified kitchen safety, maintenance, testing, and hygiene professionals.
+              We partner with all kitchen safety, maintenance, testing, and hygiene professionals.
               Below are examples — <strong>anyone providing food safety or compliance services is welcome to join</strong>:
             </p>
           </div>
@@ -1230,9 +1075,11 @@ export default function ProvidersPage() {
         >
           <Info size={18} color="#059669" style={{ flexShrink: 0, marginTop: 2 }} />
           <span>
-            <strong>Zero Listing Fees:</strong> FoodSafe365 connects verified food businesses directly with accredited providers. We do not charge listing fees or intermediate commissions. All inquiries sent via this portal route directly to <strong>foodsafe365@gmail.com</strong>.
+            <strong>Zero Listing Fees:</strong> FoodSafe365 connects food businesses directly with providers. We do not charge listing fees or intermediate commissions. All inquiries sent via this portal route directly to <strong>foodsafe365@gmail.com</strong>.
           </span>
         </div>
+        </details>
+        <NextStepBar href="/quick-check" label="Take the free 20-question check" />
       </main>
     </div>
   );

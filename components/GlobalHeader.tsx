@@ -136,7 +136,10 @@ export default function GlobalHeader() {
         }}
       >
         {/* Left: Brand Logo & Back Button */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <div
+          className={pathname !== '/' ? 'header-left has-back' : 'header-left'}
+          style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}
+        >
           {pathname !== '/' && (
             <button
               type="button"
@@ -158,7 +161,7 @@ export default function GlobalHeader() {
               title="Go back to previous page"
             >
               <ArrowLeft size={14} />
-              <span>Back</span>
+              <span className="header-back-label">Back</span>
             </button>
           )}
 
@@ -191,6 +194,7 @@ export default function GlobalHeader() {
               FS
             </div>
             <span
+              className="brand-wordmark"
               style={{
                 fontSize: 19,
                 fontWeight: 900,

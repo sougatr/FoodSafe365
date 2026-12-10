@@ -154,6 +154,7 @@ export default function FoodSafetyChatbot() {
           <Bot size={17} />
         </div>
         <span className="chatbot-floating-text">FoodSafe Help</span>
+        <span className="chatbot-floating-short">Help</span>
         <span
           className="chatbot-floating-dot"
           style={{

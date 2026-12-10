@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import {ShieldCheck, ClipboardCheck, BookOpen, FileText} from 'lucide-react';
 import GlobalHeader from '@/components/GlobalHeader';
+import NextStepBar from '@/components/NextStepBar';
 
 const principles = [
  ['1','Identify hazards','Identify biological, chemical, physical and allergen hazards in the food process.'],
@@ -18,28 +18,30 @@ export default function HaccpControls(){
   <main style={{ minHeight: '100vh', background: 'var(--bg, #F7F8F5)' }}>
     <GlobalHeader />
 
-    <div className="container" style={{ maxWidth: 1040, margin: '0 auto', paddingTop: 28, paddingBottom: 64 }}>
-    <div className="breadcrumb"><Link href="/">Home</Link> › HACCP Controls</div>
-    <p className="eyebrow">FOOD SAFETY FRAMEWORK</p>
-    <h1>HACCP Controls</h1>
-    <p className="lead">The HACCP framework used underneath FoodSafe365 to structure food-safety controls.</p>
+    <div className="container" style={{ maxWidth: 720, margin: '0 auto', paddingTop: 28, paddingBottom: 32 }}>
+    <div className="breadcrumb"><Link href="/">Home</Link> › How it works</div>
+    <h1>Three steps. Every day.</h1>
+    <p className="lead">You do not need to learn HACCP. FoodSafe365 handles it in the background.</p>
 
-    <div className="notice" style={{marginTop:20}}><ShieldCheck size={20}/><div><strong>Keep HACCP simple</strong><p style={{margin:'4px 0 0'}}>The supervisor does not need to complete a HACCP worksheet here. FoodSafe365 uses these principles behind the scenes to structure checks, corrective actions, verification and records.</p></div></div>
-
-    <section className="section-title"><div><p className="eyebrow">THE 7 PRINCIPLES</p><h2>HACCP in simple language</h2></div></section>
-    <div className="grid grid2">
-     {principles.map(([n,title,text])=><div className="card" key={n} style={{display:'flex',gap:16,alignItems:'flex-start'}}><div className="step-number">{n}</div><div><h3 style={{marginTop:0}}>{title}</h3><p className="muted" style={{marginBottom:0}}>{text}</p></div></div>)}
+    <div className="card" style={{marginTop:20}}>
+      <div className="flow-row"><span>Check</span><span>→</span><span>Fix</span><span>→</span><span>Record</span></div>
+      <p className="muted" style={{marginBottom:0}}>Check your kitchen, fix what is wrong, and keep a record.</p>
     </div>
 
-    <section className="section-title"><div><p className="eyebrow">WHAT HAPPENS IN FOODSAFE365</p><h2>One operational flow</h2></div></section>
-    <div className="card"><div className="flow-row"><span>Understand</span><span>→</span><span>Check</span><span>→</span><span>Correct</span><span>→</span><span>Verify</span><span>→</span><span>Record</span></div><p className="muted" style={{marginBottom:0}}>The rules engine keeps the technical HACCP structure underneath this simple workflow.</p></div>
-
-    <div className="grid grid3" style={{marginTop:24}}>
-     <Link href="/checklist" className="card link-card"><ClipboardCheck/><h3>28 Essential Safeguards</h3><p className="muted">28 daily operational kitchen safeguards.</p></Link>
-     <Link href="/temperature-controls" className="card link-card"><BookOpen/><h3>Temperature Controls</h3><p className="muted">Six priority temperature controls.</p></Link>
-     <Link href="/records" className="card link-card"><FileText/><h3>Records</h3><p className="muted">Traceable checks, actions and verification.</p></Link>
-    </div>
+    <details className="card" style={{marginTop:20}}>
+      <summary style={{fontWeight:800, cursor:'pointer'}}>See the 7 HACCP principles</summary>
+      <div style={{marginTop:14, display:'grid', gap:12}}>
+        {principles.map(([n,title,text])=>(
+          <div key={n} style={{display:'flex',gap:12,alignItems:'flex-start'}}>
+            <div className="step-number">{n}</div>
+            <div><strong>{title}</strong><p className="muted" style={{margin:'2px 0 0'}}>{text}</p></div>
+          </div>
+        ))}
+      </div>
+    </details>
   </div>
+
+  <NextStepBar href="/quick-check" label="Take the free 20-question check" />
   </main>
  );
 }
