@@ -886,7 +886,7 @@ export default function FoSTaCLearningHubPage() {
         }}>
           <Info size={22} style={{ color: '#64748B', flexShrink: 0, marginTop: 2 }} />
           <div style={{ fontSize: 12.5, color: '#475569', lineHeight: 1.5 }}>
-            Training guide based on FSSAI Schedule 4. It is not an FSSAI certificate or an inspection.
+            Training guide based on FSSAI Schedule 4. It does not confer official FSSAI certification or prove statutory compliance.
           </div>
         </div>
 
