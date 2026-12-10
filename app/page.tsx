@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import PracticeVisual from '@/components/PracticeVisual';
 import {
   QrCode,
   ShieldCheck,
@@ -1346,6 +1347,14 @@ export default function Landing() {
           >
             I&apos;m eating out
           </button>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, maxWidth: 420, margin: '18px auto 0' }}>
+            {([['probe', 'Check'], ['handwash', 'Fix'], ['records', 'Record']] as const).map(([k, label]) => (
+              <div key={k}>
+                <PracticeVisual name={k} height={84} rounded={12} />
+                <div style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', marginTop: 6 }}>{label}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

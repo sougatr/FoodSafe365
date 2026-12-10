@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import GlobalHeader from '@/components/GlobalHeader';
 import NextStepBar from '@/components/NextStepBar';
+import PracticeVisual, { PracticeKey } from '@/components/PracticeVisual';
 
 type Answer = 'yes' | 'no' | 'unsure';
 
 interface Question {
   q: string;
+  pic: PracticeKey;
   fix: string;
   critical?: boolean;
 }
@@ -16,26 +18,26 @@ interface Question {
 // 20 plain-language questions based on common FSSAI Schedule 4 kitchen hygiene requirements.
 // "critical" gaps are listed first in the results.
 const QUESTIONS: Question[] = [
-  { q: 'Do you check and note your fridge temperature every day? (5°C or colder)', fix: 'Put a thermometer in each fridge. Check it twice a day and write it down.', critical: true },
-  { q: 'Is your freezer at −18°C or colder?', fix: 'Check the freezer with a thermometer. If it is warmer than −18°C, call for repair.', critical: true },
-  { q: 'Is cooked food kept hot (65°C or above) until it is served?', fix: 'Keep hot food in a hot-holding unit and check it with a probe thermometer.', critical: true },
-  { q: 'Do you check that food is cooked to 75°C or more in the centre, using a probe thermometer?', fix: 'Buy a probe thermometer. Check the centre of thick or large items before serving.', critical: true },
-  { q: 'Is cooked food cooled quickly before it goes into the fridge, not left out for hours?', fix: 'Split big batches into shallow trays so they cool fast, then refrigerate.', critical: true },
-  { q: 'Do you check temperature and expiry dates when deliveries arrive?', fix: 'Check every delivery at the door. Send back anything warm, damaged or out of date.' },
-  { q: 'Do you use oldest stock first and throw away expired food?', fix: 'Label items with dates. Put new stock behind old. Clear expired items every day.' },
-  { q: 'Is raw food kept apart from cooked food, with raw meat on the lowest shelf?', fix: 'Store raw food below cooked food, in covered containers.', critical: true },
-  { q: 'Is all food covered, labelled with a date and kept off the floor?', fix: 'Use lidded containers and date labels. Keep everything at least 15 cm above the floor.' },
-  { q: 'Do you use separate chopping boards and knives for raw and cooked food?', fix: 'Use colour-coded boards and knives so raw and cooked never share.', critical: true },
-  { q: 'Is frozen food thawed in the fridge, not on the counter?', fix: 'Plan ahead: move frozen food to the fridge the night before.' },
-  { q: 'Is frying oil checked and changed on time? (TPC 25% or less)', fix: 'Use a TPC oil meter. Change the oil when it reaches 25%.' },
-  { q: 'Is there a working handwash basin with soap and water in the kitchen?', fix: 'Set up a handwash basin with soap and paper towels, and keep it free of clutter.', critical: true },
-  { q: 'Have all food handlers had a medical fitness check in the last 12 months?', fix: 'Get every food handler checked by a registered doctor once a year and keep the certificate.', critical: true },
-  { q: 'Has your kitchen supervisor completed FoSTaC food-safety training?', fix: 'Enrol your supervisor in an FSSAI-approved FoSTaC course. A partner on this site can help.' },
-  { q: 'Do staff wear clean aprons and head covers, and stay home when sick?', fix: 'Give staff clean aprons and caps. Tell them to report illness before starting work.' },
-  { q: 'Is pest control done regularly, with a record of visits?', fix: 'Hire a licensed pest-control service and keep each visit report on file.', critical: true },
-  { q: 'Is your drinking water safe (purified or tested), and is ice made from that water?', fix: 'Test your water source at least once a year and keep the report. Make ice only from safe water.', critical: true },
-  { q: 'Is the kitchen cleaned every day by a schedule, with food-safe sanitiser?', fix: 'Write a daily cleaning schedule and tick it off. Use food-safe sanitiser on work surfaces.' },
-  { q: 'Could you show your FSSAI licence and daily records to an inspector right now?', fix: 'Display your FSSAI licence. Keep a daily record of temperatures, cleaning and fixes in one place.', critical: true },
+  { pic: 'fridge', q: 'Do you check and note your fridge temperature every day? (5°C or colder)', fix: 'Put a thermometer in each fridge. Check it twice a day and write it down.', critical: true },
+  { pic: 'fridge', q: 'Is your freezer at −18°C or colder?', fix: 'Check the freezer with a thermometer. If it is warmer than −18°C, call for repair.', critical: true },
+  { pic: 'probe', q: 'Is cooked food kept hot (65°C or above) until it is served?', fix: 'Keep hot food in a hot-holding unit and check it with a probe thermometer.', critical: true },
+  { pic: 'probe', q: 'Do you check that food is cooked to 75°C or more in the centre, using a probe thermometer?', fix: 'Buy a probe thermometer. Check the centre of thick or large items before serving.', critical: true },
+  { pic: 'probe', q: 'Is cooked food cooled quickly before it goes into the fridge, not left out for hours?', fix: 'Split big batches into shallow trays so they cool fast, then refrigerate.', critical: true },
+  { pic: 'records', q: 'Do you check temperature and expiry dates when deliveries arrive?', fix: 'Check every delivery at the door. Send back anything warm, damaged or out of date.' },
+  { pic: 'records', q: 'Do you use oldest stock first and throw away expired food?', fix: 'Label items with dates. Put new stock behind old. Clear expired items every day.' },
+  { pic: 'separation', q: 'Is raw food kept apart from cooked food, with raw meat on the lowest shelf?', fix: 'Store raw food below cooked food, in covered containers.', critical: true },
+  { pic: 'separation', q: 'Is all food covered, labelled with a date and kept off the floor?', fix: 'Use lidded containers and date labels. Keep everything at least 15 cm above the floor.' },
+  { pic: 'separation', q: 'Do you use separate chopping boards and knives for raw and cooked food?', fix: 'Use colour-coded boards and knives so raw and cooked never share.', critical: true },
+  { pic: 'fridge', q: 'Is frozen food thawed in the fridge, not on the counter?', fix: 'Plan ahead: move frozen food to the fridge the night before.' },
+  { pic: 'probe', q: 'Is frying oil checked and changed on time? (TPC 25% or less)', fix: 'Use a TPC oil meter. Change the oil when it reaches 25%.' },
+  { pic: 'handwash', q: 'Is there a working handwash basin with soap and water in the kitchen?', fix: 'Set up a handwash basin with soap and paper towels, and keep it free of clutter.', critical: true },
+  { pic: 'staff', q: 'Have all food handlers had a medical fitness check in the last 12 months?', fix: 'Get every food handler checked by a registered doctor once a year and keep the certificate.', critical: true },
+  { pic: 'staff', q: 'Has your kitchen supervisor completed FoSTaC food-safety training?', fix: 'Enrol your supervisor in an FSSAI-approved FoSTaC course. A partner on this site can help.' },
+  { pic: 'staff', q: 'Do staff wear clean aprons and head covers, and stay home when sick?', fix: 'Give staff clean aprons and caps. Tell them to report illness before starting work.' },
+  { pic: 'pest', q: 'Is pest control done regularly, with a record of visits?', fix: 'Hire a licensed pest-control service and keep each visit report on file.', critical: true },
+  { pic: 'water', q: 'Is your drinking water safe (purified or tested), and is ice made from that water?', fix: 'Test your water source at least once a year and keep the report. Make ice only from safe water.', critical: true },
+  { pic: 'cleaning', q: 'Is the kitchen cleaned every day by a schedule, with food-safe sanitiser?', fix: 'Write a daily cleaning schedule and tick it off. Use food-safe sanitiser on work surfaces.' },
+  { pic: 'records', q: 'Could you show your FSSAI licence and daily records to an inspector right now?', fix: 'Display your FSSAI licence. Keep a daily record of temperatures, cleaning and fixes in one place.', critical: true },
 ];
 
 export default function QuickCheckPage() {
@@ -165,6 +167,7 @@ export default function QuickCheckPage() {
           </p>
         )}
 
+        <div style={{ marginBottom: 18 }}><PracticeVisual name={current.pic} height={130} /></div>
         <h1 style={{ fontSize: 22, lineHeight: 1.35, margin: '0 0 24px', color: '#0f172a' }}>{current.q}</h1>
 
         <div style={{ display: 'grid', gap: 12 }}>
