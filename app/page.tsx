@@ -1311,7 +1311,7 @@ export default function Landing() {
 
           {/* ONE PRIMARY ACTION */}
           <Link
-            href="/onboarding"
+            href="/quick-check"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -1330,7 +1330,7 @@ export default function Landing() {
               boxShadow: '0 6px 20px rgba(5, 150, 105, 0.28)'
             }}
           >
-            <span>Start free kitchen check</span>
+            <span>Take the free 20-question check</span>
             <ArrowRight size={20} />
           </Link>
           <button

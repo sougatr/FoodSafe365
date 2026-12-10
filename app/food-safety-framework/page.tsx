@@ -26,6 +26,6 @@ export default function FoodSafetyFramework(){
    <section className="section-block"><div className="section-title"><div><p className="eyebrow">ONE OPERATIONAL FLOW</p><h2>Check → Fix → Record</h2></div></div><div className="card framework-flow"><div><strong>Understand</strong><span>WHY, WHAT, STANDARD and RISK</span></div><div>→</div><div><strong>Check</strong><span>Record the actual condition</span></div><div>→</div><div><strong>Correct</strong><span>Act when something is not right</span></div><div>→</div><div><strong>Verify</strong><span>Confirm the correction</span></div><div>→</div><div><strong>Record</strong><span>Keep the food-safety history</span></div></div></section>
    <div className="notice info"><BookOpen size={19}/><div><strong>Operational Protocol</strong><p style={{margin:'5px 0 0'}}>FoodSafe365 operationalizes FSSAI Schedule 4 sanitary requirements into an active daily defense system — empowering kitchen teams to prevent hazards, verify critical limits, and maintain effortless audit readiness every single day.</p></div></div>
   </div>
-  <NextStepBar href="/onboarding" label="Start free kitchen check" />
+  <NextStepBar href="/quick-check" label="Take the free 20-question check" />
  </main>
 }

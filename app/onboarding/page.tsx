@@ -102,11 +102,18 @@ export default function Onboarding() {
   const [executionMode, setExecutionMode] = useState<'ai_assisted' | 'manual_only'>('ai_assisted');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   const router = useRouter();
 
   const handleSave = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+
+    if (!agreed) {
+      setConsentError(true);
+      return;
+    }
 
     setSaving(true);
     setError('');
@@ -139,6 +146,7 @@ export default function Onboarding() {
         localStorage.setItem('foodsafe365_outlet_id', createdOutletId);
         localStorage.setItem('foodsafe365_checklist_tier', checklistTier);
         localStorage.setItem('foodsafe365_execution_mode', executionMode);
+        localStorage.setItem('foodsafe365_terms_accepted_at', new Date().toISOString());
       }
 
       // Dual-dispatch to contact alert to guarantee delivery to foodsafe365@gmail.com
@@ -201,7 +209,7 @@ export default function Onboarding() {
 
           </div>
 
-          {/* C. Founding Restaurant Programme Offer (compact; full terms in a toggle) */}
+          {/* C. Founding Restaurant Programme Offer (terms shown in full; consent checkbox is required below) */}
           <div style={{
             background: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
             border: '1.5px solid #f59e0b',
@@ -212,12 +220,9 @@ export default function Onboarding() {
             <strong style={{ fontSize: 13.5, color: '#92400e' }}>
               Founding Restaurant Programme: first 50 restaurants, 90 days free, ₹0 setup.
             </strong>
-            <details style={{ marginTop: 6 }}>
-              <summary style={{ fontSize: 12, fontWeight: 700, color: '#92400e', cursor: 'pointer' }}>Terms</summary>
-              <div style={{ fontSize: 11.5, color: '#92400e', lineHeight: 1.45, marginTop: 6 }}>
+            <div style={{ fontSize: 12, color: '#92400e', lineHeight: 1.45, marginTop: 6 }}>
                 <strong>Pilot Duration &amp; Commercial Terms:</strong> 90-day introductory pilot period with ₹0 setup fee and complimentary platform access for the first 50 participating outlets (no lock-in commitment; standard subscription optional after 90 days). Includes guided onboarding, help with your initial food-safety setup and priority support during the introductory period. <em>Note: Programme participation provides digital operational management tools and does not constitute FSSAI certification, statutory inspection, or regulatory endorsement.</em>
               </div>
-            </details>
           </div>
 
           <form onSubmit={handleSave}>
@@ -342,7 +347,7 @@ export default function Onboarding() {
                     Daily morning checklist reminders &amp; urgent temperature alerts are dispatched to this WhatsApp
                   </small>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#334155', cursor: 'pointer', marginTop: 6 }}>
-                    <input type="checkbox" defaultChecked />
+                    <input type="checkbox" />
                     <span>Receive daily 10 AM safety checklist &amp; diner audit reports on WhatsApp</span>
                   </label>
                 </div>
@@ -533,6 +538,26 @@ export default function Onboarding() {
               </div>
             )}
 
+            {/* Consent (required) */}
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, color: '#0f172a', cursor: 'pointer', margin: '0 0 6px', lineHeight: 1.4 }}>
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setConsentError(false); }}
+                style={{ width: 20, height: 20, marginTop: 1, flexShrink: 0 }}
+              />
+              <span>
+                I agree to the programme terms above and the{' '}
+                <Link href="/privacy" target="_blank" style={{ textDecoration: 'underline' }}>Privacy Policy</Link>.
+              </span>
+            </label>
+            {consentError && (
+              <p role="alert" style={{ color: '#b91c1c', fontSize: 13, fontWeight: 700, margin: '0 0 14px' }}>
+                Please tick the box to agree before continuing.
+              </p>
+            )}
+            <div style={{ height: 14 }} />
+
             {/* Action Buttons */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <Link href="/" className="btn secondary" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -551,7 +576,7 @@ export default function Onboarding() {
                   fontWeight: 800
                 }}
               >
-                {saving ? 'Creating Account…' : 'Create account &amp; start'} <ArrowRight size={17} />
+                {saving ? 'Creating Account…' : 'Create account & start'} <ArrowRight size={17} />
               </button>
             </div>
             <p style={{ fontSize: 12.5, color: '#64748b', margin: '18px 0 0', textAlign: 'center' }}>

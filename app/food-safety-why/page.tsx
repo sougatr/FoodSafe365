@@ -890,7 +890,7 @@ export default function FoSTaCLearningHubPage() {
           </div>
         </div>
 
-        <NextStepBar href="/onboarding" label="Start free kitchen check" />
+        <NextStepBar href="/quick-check" label="Take the free 20-question check" />
       </main>
     </div>
   );
