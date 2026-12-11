@@ -46,7 +46,7 @@ export function sanitizeIndianMobile(phone: string): string {
  */
 export async function sendOtpSms(payload: SendOtpPayload): Promise<SmsResult> {
   const cleanMobile = sanitizeIndianMobile(payload.mobile);
-  const apiKey = (process.env.FAST2SMS_API_KEY || '7WLJTI7jPC7jrUUoLkH61QTBipzNl8JSZGzp3SzJfLrKamxsO15hSPkfxZOrfRF2CHcHMrUO4YFy4mbu').trim();
+  const apiKey = (process.env.FAST2SMS_API_KEY || '').trim();
 
   if (!cleanMobile || cleanMobile.length !== 10) {
     return {
@@ -59,6 +59,10 @@ export async function sendOtpSms(payload: SendOtpPayload): Promise<SmsResult> {
 
   // If API key is not configured, fall back to simulated success for development/testing
   if (!apiKey) {
+    if (process.env.NODE_ENV === 'production') {
+      console.error('[SMS Service] FAST2SMS_API_KEY is not set. OTP SMS was NOT sent.');
+      return { success: false, message: 'SMS service is not configured' };
+    }
     console.warn('[SMS Service] FAST2SMS_API_KEY is not defined. Simulating OTP delivery.');
     return {
       success: true,
@@ -116,7 +120,7 @@ export async function sendRatingAlertSms(payload: RatingAlertSmsPayload): Promis
   adminResult: SmsResult;
   restaurantResult?: SmsResult;
 }> {
-  const apiKey = (process.env.FAST2SMS_API_KEY || '7WLJTI7jPC7jrUUoLkH61QTBipzNl8JSZGzp3SzJfLrKamxsO15hSPkfxZOrfRF2CHcHMrUO4YFy4mbu').trim();
+  const apiKey = (process.env.FAST2SMS_API_KEY || '').trim();
   const targetAdminMobile = sanitizeIndianMobile(
     payload.adminMobile || process.env.ADMIN_MOBILE || '8356055834'
   );

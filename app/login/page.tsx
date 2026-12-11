@@ -9,8 +9,15 @@ export type UserRole = 'restaurant' | 'grocery' | 'client' | 'provider';
 
 export default function Login() {
   const [role, setRole] = useState<UserRole>('restaurant');
-  const [email, setEmail] = useState('demo@foodsafe365.com');
-  const [password, setPassword] = useState('demo');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  // Restaurant sign-in by one-time code (mobile or email)
+  const [mode, setMode] = useState<'otp' | 'password'>('otp');
+  const [otpStep, setOtpStep] = useState<'enter' | 'code'>('enter');
+  const [identifier, setIdentifier] = useState('');
+  const [code, setCode] = useState('');
+  const [sentTo, setSentTo] = useState('');
+  const [devCode, setDevCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -29,8 +36,10 @@ export default function Login() {
     setRole(newRole);
     setError('');
     if (newRole === 'restaurant') {
-      setEmail('demo@foodsafe365.com');
-      setPassword('demo');
+      setEmail('');
+      setPassword('');
+      setMode('otp');
+      setOtpStep('enter');
     } else if (newRole === 'grocery') {
       setEmail('manager.bandra@naturefresh.example.com');
       setPassword('grocery123');
@@ -45,10 +54,57 @@ export default function Login() {
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
+    await signInWith(email, password);
+  }
+
+  async function sendCode(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/v1/auth/otp/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier })
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(body?.error?.message || 'Could not send the code. Please try again.');
+      setSentTo(body?.data?.to || identifier);
+      setDevCode(body?.data?.devCode || '');
+      setCode('');
+      setOtpStep('code');
+    } catch (err: any) {
+      setError(err.message || 'Could not send the code. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifyCode(value: string) {
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/v1/auth/otp/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, code: value })
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(body?.error?.message || 'That code is not right. Please try again.');
+      router.push('/home');
+    } catch (err: any) {
+      setError(err.message || 'That code is not right. Please try again.');
+      setBusy(false);
+    }
+  }
+
+  async function signInWith(emailValue: string, passwordValue: string) {
     setBusy(true);
     setError('');
 
     try {
+      const email = emailValue;
+      const password = passwordValue;
       const payload: Record<string, any> = { email, password, role };
       if (role === 'grocery') {
         payload.outletId = 'store-nature-basket-bandra';
@@ -238,11 +294,11 @@ export default function Login() {
             {role === 'restaurant' && (
               <>
                 <span className="pill good" style={{ fontSize: 11, padding: '3px 8px' }}>
-                  KITCHEN &amp; MANAGEMENT PORTAL
+                  RESTAURANTS &amp; KITCHENS
                 </span>
-                <h1 style={{ fontSize: 24, marginTop: 10, marginBottom: 6 }}>Restaurant Sign In</h1>
+                <h1 style={{ fontSize: 24, marginTop: 10, marginBottom: 6 }}>Sign in</h1>
                 <p className="muted" style={{ fontSize: 14 }}>
-                  Access daily 28 kitchen safeguards, refrigerator logs, corrective actions, and manager review.
+                  We will send a code to your mobile or email.
                 </p>
               </>
             )}
@@ -254,7 +310,7 @@ export default function Login() {
                 </span>
                 <h1 style={{ fontSize: 24, marginTop: 10, marginBottom: 6 }}>Grocery Store Sign In</h1>
                 <p className="muted" style={{ fontSize: 14 }}>
-                  Access incoming food receiving, chiller/freezer monitoring, FIFO/FEFO stock rotation, and 22 retail checks.
+                  Daily store checks and stock records.
                 </p>
               </>
             )}
@@ -266,7 +322,7 @@ export default function Login() {
                 </span>
                 <h1 style={{ fontSize: 24, marginTop: 10, marginBottom: 6 }}>Diner / Client Sign In</h1>
                 <p className="muted" style={{ fontSize: 14 }}>
-                  Scan tabletop QR codes, check verified kitchen hygiene badges, rate food freshness, and report safety issues.
+                  Rate a kitchen and report a food-safety problem.
                 </p>
               </>
             )}
@@ -278,12 +334,88 @@ export default function Login() {
                 </span>
                 <h1 style={{ fontSize: 24, marginTop: 10, marginBottom: 6 }}>Service Partner Sign In</h1>
                 <p className="muted" style={{ fontSize: 14 }}>
-                  For diagnostic labs, FoSTaC trainers, pest control operators, and HVAC maintenance engineers.
+                  For labs, trainers, pest control and repair partners.
                 </p>
               </>
             )}
           </div>
 
+          {role === 'restaurant' && mode === 'otp' ? (
+            <div className="grid" style={{ gap: 16 }}>
+              {otpStep === 'enter' ? (
+                <form onSubmit={sendCode} className="grid" style={{ gap: 16 }}>
+                  <label className="field">
+                    <span>Mobile number or email</span>
+                    <input
+                      className="input"
+                      type="text"
+                      inputMode="email"
+                      autoComplete="username"
+                      value={identifier}
+                      onChange={e => setIdentifier(e.target.value)}
+                      placeholder="9876543210 or you@restaurant.com"
+                      required
+                    />
+                  </label>
+                  {error && <div className="notice error" style={{ margin: 0, fontSize: 13 }}>{error}</div>}
+                  <button type="submit" className="btn primary" disabled={busy} style={{ padding: '14px 20px', fontSize: 16, background: '#059669' }}>
+                    {busy ? 'Sending…' : 'Send code'}
+                  </button>
+                </form>
+              ) : (
+                <form
+                  onSubmit={e => { e.preventDefault(); verifyCode(code); }}
+                  className="grid"
+                  style={{ gap: 16 }}
+                >
+                  <p style={{ margin: 0, fontSize: 14, color: '#334155' }}>
+                    If this number or email has an account, we sent a 6-digit code to <strong>{sentTo}</strong>.
+                  </p>
+                  <label className="field">
+                    <span>6-digit code</span>
+                    <input
+                      className="input"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      value={code}
+                      onChange={e => {
+                        const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+                        setCode(v);
+                        if (v.length === 6 && !busy) verifyCode(v);
+                      }}
+                      placeholder="••••••"
+                      style={{ fontSize: 24, letterSpacing: 8, textAlign: 'center' }}
+                      autoFocus
+                      required
+                    />
+                  </label>
+                  {devCode && <div className="notice" style={{ margin: 0, fontSize: 13 }}>Test code: {devCode}</div>}
+                  {error && <div className="notice error" style={{ margin: 0, fontSize: 13 }}>{error}</div>}
+                  <button type="submit" className="btn primary" disabled={busy || code.length !== 6} style={{ padding: '14px 20px', fontSize: 16, background: '#059669' }}>
+                    {busy ? 'Signing in…' : 'Sign in'}
+                  </button>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                    <button type="button" onClick={() => { setOtpStep('enter'); setError(''); }} style={{ background: 'none', border: 'none', color: '#475569', textDecoration: 'underline', cursor: 'pointer', padding: 4 }}>
+                      Change number or email
+                    </button>
+                    <button type="button" onClick={() => sendCode()} disabled={busy} style={{ background: 'none', border: 'none', color: '#475569', textDecoration: 'underline', cursor: 'pointer', padding: 4 }}>
+                      Send a new code
+                    </button>
+                  </div>
+                </form>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, borderTop: '1px solid #e2e8f0', paddingTop: 14 }}>
+                <button type="button" onClick={() => { setMode('password'); setError(''); }} style={{ background: 'none', border: 'none', color: '#64748b', textDecoration: 'underline', cursor: 'pointer', padding: 4 }}>
+                  Use a password instead
+                </button>
+                <button type="button" onClick={() => signInWith('demo@foodsafe365.com', 'demo')} style={{ background: 'none', border: 'none', color: '#64748b', textDecoration: 'underline', cursor: 'pointer', padding: 4 }}>
+                  Try the demo kitchen
+                </button>
+              </div>
+            </div>
+          ) : (
           <form onSubmit={handleLogin} className="grid" style={{ gap: 16 }}>
             <label className="field">
               <span>{role === 'client' ? 'Mobile Number or Email' : 'Work Email Address'}</span>
@@ -315,6 +447,11 @@ export default function Login() {
               </div>
             )}
 
+            {role === 'restaurant' && (
+              <button type="button" onClick={() => { setMode('otp'); setError(''); }} style={{ background: 'none', border: 'none', color: '#475569', textDecoration: 'underline', cursor: 'pointer', fontSize: 13, padding: 4, textAlign: 'left' }}>
+                Use a code instead
+              </button>
+            )}
             <button
               type="submit"
               className="btn primary"
@@ -329,14 +466,15 @@ export default function Login() {
               {busy ? 'Signing in…' : role === 'client' ? 'Sign In as Diner' : role === 'provider' ? 'Sign In to Provider Portal' : 'Sign In to Kitchen Dashboard'}
             </button>
           </form>
+          )}
 
           {/* Persona-specific Onboarding / Sign-up links */}
           <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid #e2e8f0', textAlign: 'center' }}>
             {role === 'restaurant' && (
               <p style={{ fontSize: 13, color: '#64748b' }}>
-                New restaurant?{' '}
-                <Link href="/onboarding" style={{ fontWeight: 600, color: '#0f172a' }}>
-                  Register your restaurant outlet →
+                New here?{' '}
+                <Link href="/quick-check" style={{ fontWeight: 600, color: '#0f172a' }}>
+                  Take the free kitchen check →
                 </Link>
               </p>
             )}

@@ -40,11 +40,10 @@
     "cleanup:evidence": "tsc scripts/cleanup-abandoned-evidence.ts lib/db.ts lib/storage/index.ts lib/storage/memory.ts lib/storage/s3.ts lib/storage/types.ts lib/storage/sigv4.ts lib/storage/key-generator.ts lib/storage/sniffer.ts lib/env-validator.ts --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck --outDir .data/dist_cleanup && node .data/dist_cleanup/scripts/cleanup-abandoned-evidence.js && rm -rf .data/dist_cleanup",
     "db:migrate": "tsc scripts/migrate.ts lib/migrations.ts lib/db.ts lib/db-config.ts lib/env-validator.ts --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck --outDir tmp/dist_migrate && node tmp/dist_migrate/scripts/migrate.js up",
     "db:status": "tsc scripts/migrate.ts lib/migrations.ts lib/db.ts lib/db-config.ts lib/env-validator.ts --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck --outDir tmp/dist_migrate && node tmp/dist_migrate/scripts/migrate.js status",
-
-
     "mobile:sync": "cap sync",
     "mobile:ios": "cap open ios",
-    "mobile:android": "cap open android"
+    "mobile:android": "cap open android",
+    "test:login-otp": "tsc tests/test-login-otp.ts lib/login-otp.ts lib/session.ts lib/db.ts lib/db-config.ts --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck --outDir .data/test_otp_dist && node .data/test_otp_dist/tests/test-login-otp.js && rm -rf .data/test_otp_dist"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",

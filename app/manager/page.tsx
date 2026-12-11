@@ -287,7 +287,7 @@ export default function ManagerPage() {
               Daily food-safety review
             </h1>
             <p className="lead" style={{ fontSize: 16, margin: 0, maxWidth: 680 }}>
-              Review supervisor observations, approve valid controls, confirm alerts when standards are not met, and verify restaurant corrective actions.
+              Approve checks and confirm alerts.
             </p>
           </div>
           <Link href="/checks" className="btn secondary" style={{ whiteSpace: 'nowrap' }}>

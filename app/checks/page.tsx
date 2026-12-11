@@ -1684,13 +1684,6 @@ export default function Checks() {
           <div>
             <p className="eyebrow">{lang === 'hi' ? 'आज के नियंत्रण' : lang === 'mr' ? 'आजची नियंत्रणे' : 'TODAY’S CONTROLS'}</p>
             <h1>{lang === 'hi' ? 'दैनिक खाद्य सुरक्षा जांच' : lang === 'mr' ? 'दैनिक अन्न सुरक्षा तपासणी' : 'Food safety checks'}</h1>
-            <p className="lead">
-              {lang === 'hi'
-                ? 'आज लागू होने वाले नियंत्रण पूरे करें। प्रत्येक परिणाम प्रबंधक समीक्षा के लिए जाता है।'
-                : lang === 'mr'
-                ? 'आज लागू असलेली नियंत्रणे पूर्ण करा. प्रत्येक निकाल व्यवस्थापक पुनरावलोकनासाठी जातो.'
-                : 'Complete the controls that apply today. Every result goes to the manager for review.'}
-            </p>
           </div>
           <div className="check-progress-box">
             <strong>{today.length - remaining}/{today.length}</strong>
@@ -1698,36 +1691,9 @@ export default function Checks() {
           </div>
         </div>
 
-        <div className="notice info">
-          <Info size={18} />
-          <span>
-            <strong>{lang === 'hi' ? 'सुपरवाइजर भूमिका:' : lang === 'mr' ? 'सुपरवायझर भूमिका:' : 'Supervisor role:'}</strong> {lang === 'hi'
-              ? 'निरीक्षण करें, रिकॉर्ड करें और रिपोर्ट करें। गुणात्मक जांच 1 से 5 के पैमाने (5 सर्वोत्तम) पर आंकी जाती हैं; तापमान जांच वास्तविक माप दर्ज करती हैं।'
-              : lang === 'mr'
-              ? 'निरीक्षण करा, नोंदवा आणि अहवाल द्या. गुणात्मक तपासण्या १ ते ५ च्या स्केलवर (५ सर्वोत्तम) रेट केल्या जातात; तापमान तपासण्या प्रत्यक्ष मोजमाप नोंदवतात.'
-              : 'observe, record and report. Qualitative checks are rated on a 1 to 5 scale (5 being best); temperature checks record actual measurements against verified limits.'}
-          </span>
-        </div>
-
-        <div className={`card daily-badge ${badge.tone === 'good' ? 'badge-good' : badge.tone === 'danger' ? 'badge-action' : 'badge-attention'}`}>
-          <div className="badge-icon">
-            {badge.tone === 'good' ? <CheckCircle2 /> : <ClipboardCheck />}
-          </div>
-          <div>
-            <p className="eyebrow">{lang === 'hi' ? 'आज के बैज का पूर्वावलोकन' : lang === 'mr' ? 'आजच्या बॅजचे पूर्वावलोकन' : 'TODAY’S BADGE PREVIEW'}</p>
-            <h2>{badge.status}</h2>
-            <p className="muted">{badge.explanation}</p>
-          </div>
-        </div>
-
-        <div className="section-title" style={{ marginTop: 24, marginBottom: 12 }}>
-          <div>
-            <p className="eyebrow">{lang === 'hi' ? 'दैनिक परिचालन जांच' : lang === 'mr' ? 'दैनिक कार्य तपासण्या' : 'DAILY OPERATIONAL CHECKS'}</p>
-            <h2 style={{ fontSize: 20 }}>{lang === 'hi' ? 'आज के लिए निर्धारित जांच' : lang === 'mr' ? 'आजसाठी नियोजित तपासण्या' : 'Scheduled checks for today'}</h2>
-          </div>
-        </div>
-
         {/* 12 CRITICAL DAILY CHECKS & AI AGENT AUTOMATION CONTROL PANEL */}
+        <details style={{ marginBottom: 14 }}>
+          <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: '#475569', padding: '6px 0' }}>Options: manual or AI-assisted entry</summary>
         <div className="card" style={{
           padding: '18px 20px',
           borderRadius: 16,
@@ -1735,20 +1701,6 @@ export default function Checks() {
           background: '#f8fafc',
           border: '1.5px solid #cbd5e1'
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14, marginBottom: 14 }}>
-            <div>
-              <span style={{ fontSize: 11, fontWeight: 800, color: '#047857', background: '#d1fae5', padding: '2px 8px', borderRadius: 999, textTransform: 'uppercase' }}>
-                STREAMLINED 12 CRITICAL DAILY KITCHEN CHECKS
-              </span>
-              <h3 style={{ fontSize: 16, fontWeight: 800, color: '#0f172a', margin: '6px 0 2px' }}>
-                12 Essential Kitchen Controls · AI Agent-Assisted or Manual Entry
-              </h3>
-              <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
-                Designed for real busy kitchens: covers only the 12 critical daily checks (Receiving fresh ration temp, Cold storage &lt;5°C, Deep freezer &lt;−18°C &amp; Thawing, Internal cooking ≥75°C, Hot holding ≥65°C &amp; Blast chilling, FIFO &amp; Expired rations, Cooking oil TPC ≤25%, Raw/Cooked segregation, Potable water/ice, Pest control, Medical fitness Form 1A, and Consolidated General Kitchen Hygiene).
-              </p>
-            </div>
-          </div>
-
           {/* AI Agent Automation vs Manual Mode Row */}
           <div style={{
             display: 'flex',
@@ -1820,30 +1772,16 @@ export default function Checks() {
             )}
           </div>
 
-          <div style={{
-            marginTop: 10,
-            padding: '8px 12px',
-            borderRadius: 8,
-            background: '#fffbeb',
-            border: '1px solid #fde68a',
-            fontSize: 12,
-            color: '#92400e',
-            fontWeight: 600
-          }}>
-            ⚖️ <strong>Statutory &amp; Professional Responsibility Notice:</strong> AI must assist the food-safety manager, not replace professional judgement or statutory responsibilities. Restaurants may perform any check manually or review/override AI-captured drafts before manager sign-off.
-          </div>
         </div>
+        </details>
 
         <div style={{ marginBottom: 24 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div>
-              <span className="eyebrow" style={{ color: '#dc2626', fontWeight: 800 }}>12 CRITICAL DAILY KITCHEN CHECKS</span>
-              <h3 style={{ fontSize: 18, margin: '2px 0 0', color: '#0f172a' }}>
-                Temperature, Storage, Cooking, TPC Oil Meter, FIFO, Water, Pest, Medical &amp; General Hygiene
-              </h3>
+              <h3 style={{ fontSize: 18, margin: 0, color: '#0f172a' }}>Today's 12 checks</h3>
             </div>
             <span className="pill good" style={{ fontSize: 11.5 }}>
-              {CRITICAL_CCP_CODES.filter(code => Boolean(saved[code])).length} / {CRITICAL_CCP_CODES.length} Critical Checks Recorded
+              {CRITICAL_CCP_CODES.filter(code => Boolean(saved[code])).length} / {CRITICAL_CCP_CODES.length} done
             </span>
           </div>
 
@@ -1909,25 +1847,19 @@ export default function Checks() {
                       <span style={{ fontSize: 10.5, fontWeight: 700, background: '#f0f9ff', color: '#0369a1', border: '1px solid #bae6fd', padding: '1px 7px', borderRadius: 4 }}>
                         Target: {ccp.criticalLimit}
                       </span>
-                      {executionMode === 'ai_assisted' && (
-                        <span style={{ fontSize: 10, fontWeight: 700, background: '#f8fafc', color: '#475569', border: '1px solid #e2e8f0', padding: '1px 7px', borderRadius: 4 }}>
-                          🤖 {ccp.aiSensorSource}
-                        </span>
-                      )}
                     </div>
                     <h3 style={{ fontSize: 15.5, fontWeight: 800, color: '#0f172a', margin: '2px 0 3px' }}>
                       {ccp.shortTitle}
                     </h3>
-                    <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
-                      {checkObj.title}
-                      {s?.value && (
-                        <> · <strong style={{ color: '#0f172a' }}>{s.value}</strong></>
-                      )}
-                    </p>
+                    {s?.value && (
+                      <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>
+                        <strong style={{ color: '#0f172a' }}>{s.value}</strong>
+                      </p>
+                    )}
                   </div>
                   <div className="daily-status" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     {!s ? (
-                      <span className="pill neutral" style={{ fontSize: 10.5 }}>RECORD CHECK</span>
+                      <span className="pill neutral" style={{ fontSize: 10.5 }}>START</span>
                     ) : isPending ? (
                       <span className="pill attention" style={{ fontSize: 10.5 }}>PENDING MANAGER REVIEW</span>
                     ) : isApproved ? (
