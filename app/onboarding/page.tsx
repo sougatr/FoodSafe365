@@ -115,13 +115,27 @@ export default function Onboarding() {
       return;
     }
 
-    setSaving(true);
-    setError('');
-
-    const finalName = name.trim() || 'ABC Restaurant';
+    const finalName = name.trim();
     const finalCity = city.trim() || 'Mumbai';
     const finalManager = managerName.trim() || 'Restaurant Admin';
-    const finalMobile = mobile.trim() || '8356055834';
+    const finalMobile = mobile.trim();
+    const finalEmail = email.trim();
+
+    if (!finalName) {
+      setError('Please enter your restaurant or outlet name.');
+      return;
+    }
+    if (!finalMobile && !finalEmail) {
+      setError('Please give a mobile number or an email so we can reach you.');
+      return;
+    }
+    if (finalMobile && finalMobile.replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid mobile number (at least 10 digits).');
+      return;
+    }
+
+    setSaving(true);
+    setError('');
 
     try {
       const res = await fetch('/api/v1/organisations', {
@@ -130,8 +144,8 @@ export default function Onboarding() {
         body: JSON.stringify({
           user: {
             name: finalManager,
-            mobile: finalMobile,
-            email: email.trim() || undefined,
+            mobile: finalMobile || undefined,
+            email: finalEmail || undefined,
             password: password || undefined
           },
           organisation: { name: finalName },
@@ -141,6 +155,12 @@ export default function Onboarding() {
 
       const json = await res.json().catch(() => ({}));
 
+      if (!res.ok) {
+        // The account was not created; tell the person instead of sending them on.
+        setError(json?.error?.message || 'We could not create your account. Please check your details and try again.');
+        return;
+      }
+
       const createdOutletId = json.data?.outletId || finalName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       if (typeof window !== 'undefined') {
         localStorage.setItem('foodsafe365_outlet_id', createdOutletId);
@@ -149,33 +169,8 @@ export default function Onboarding() {
         localStorage.setItem('foodsafe365_terms_accepted_at', new Date().toISOString());
       }
 
-      // Dual-dispatch to contact alert to guarantee delivery to foodsafe365@gmail.com
-      let cleanContactEmail = email.trim();
-      if (!cleanContactEmail) {
-        cleanContactEmail = 'partner@foodsafe365.in';
-      } else if (!cleanContactEmail.includes('@')) {
-        cleanContactEmail = `${cleanContactEmail}@gmail.com`;
-      }
-
-      await fetch('/api/v1/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: finalManager,
-          email: cleanContactEmail,
-          subject: `[Restaurant Activation] ${finalName} (${finalCity})`,
-          organisation: finalName,
-          message: `NEW RESTAURANT OUTLET ACTIVATED\n\n` +
-            `Restaurant Name: ${finalName}\n` +
-            `Operating City: ${finalCity}\n` +
-            `Concept / Outlet Type: ${outletType}\n` +
-            `Manager / Admin: ${finalManager}\n` +
-            `Mobile: ${finalMobile}\n` +
-            `Admin Login Email: ${email.trim() || 'Not specified'}\n` +
-            `FSSAI License: ${fssaiLicense.trim() || 'Pending verification'}\n\n` +
-            `Operational Safeguards active: 12 Critical Daily Kitchen Checks, Cold-Chain monitoring (< 5°C), Tabletop Diner QR audits.`
-        })
-      }).catch(err => console.warn('[Onboarding dual-dispatch warning]:', err));
+      // The server sends the single activation alert after the account is saved,
+      // so no second copy is sent from here.
 
       router.push('/home');
     } catch (err: any) {
@@ -204,7 +199,7 @@ export default function Onboarding() {
               Make your restaurant food-safety ready
             </h1>
             <p className="lead muted" style={{ fontSize: 16, margin: 0 }}>
-              Three details. Under a minute.
+              A few details. Under a minute.
             </p>
 
           </div>
@@ -245,6 +240,25 @@ export default function Onboarding() {
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                 />
+              </div>
+              <div className="field">
+                <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Your mobile / WhatsApp number</label>
+                <input
+                  className="input"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="e.g. 98200 12345"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                />
+                <small style={{ fontSize: 11, color: '#64748b', marginTop: 3 }}>
+                  So we can reach you. No mobile? Add a login email under More details.
+                </small>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#334155', cursor: 'pointer', marginTop: 6 }}>
+                  <input type="checkbox" />
+                  <span>Receive daily 10 AM safety checklist &amp; diner audit reports on WhatsApp</span>
+                </label>
               </div>
             </div>
 
@@ -331,25 +345,6 @@ export default function Onboarding() {
                     onChange={(e) => setManagerName(e.target.value)}
                   />
                   <small style={{ fontSize: 11, color: '#64748b', marginTop: 3 }}>Receives critical temperature alerts</small>
-                </div>
-
-                <div className="field">
-                  <label style={{ fontSize: 12, fontWeight: 700, color: '#166534', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ fontSize: 14 }}>💬</span> Manager WhatsApp / Mobile Number
-                  </label>
-                  <input
-                    className="input"
-                    placeholder="e.g. +91 83560 55834"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                  />
-                  <small style={{ fontSize: 11, color: '#15803d', marginTop: 3, display: 'block' }}>
-                    Daily morning checklist reminders &amp; urgent temperature alerts are dispatched to this WhatsApp
-                  </small>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#334155', cursor: 'pointer', marginTop: 6 }}>
-                    <input type="checkbox" />
-                    <span>Receive daily 10 AM safety checklist &amp; diner audit reports on WhatsApp</span>
-                  </label>
                 </div>
 
                 <div className="field">
