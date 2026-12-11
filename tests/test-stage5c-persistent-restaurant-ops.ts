@@ -612,6 +612,26 @@ async function runStage5CTests() {
     assert.strictEqual(json.error?.code, 'DUPLICATE_ACCOUNT');
   });
 
+  await test('2b. Onboarding rejects a sign-up with no mobile and no email (400), and creates nothing', async () => {
+    resetMockRateLimits();
+    const usersBefore = mockDb.tables.get('users')!.length;
+    const req = new NextRequest('http://localhost:3000/api/v1/organisations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '127.0.0.1' },
+      body: JSON.stringify({
+        user: {},
+        organisation: { name: 'king' },
+        outlet: { name: 'king', city: 'Mumbai', restaurantTypeId: 'restaurant' }
+      })
+    });
+
+    const res = await orgOnboardingHandler(req);
+    assert.strictEqual(res.status, 400, 'Should return 400 when there is no way to reach the outlet');
+    const json = await res.json();
+    assert.strictEqual(json.error?.code, 'VALIDATION_ERROR');
+    assert.strictEqual(mockDb.tables.get('users')!.length, usersBefore, 'No user may be created');
+  });
+
   // 3. Daily check instance retrieval
   const testOrgId = mockDb.tables.get('organisations')![0].id;
   const testOutletId = mockDb.tables.get('outlets')![0].id;

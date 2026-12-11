@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const S = z.object({
   user: z.object({
     name: z.string().optional().default('Restaurant Admin'),
-    mobile: z.string().optional().default('8356055834'),
+    mobile: z.string().optional().nullable(),
     email: z.string().optional().nullable(),
     password: z.string().optional().nullable()
   }),
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
     const finalCity = (b.outlet?.city || 'Mumbai').trim();
     const finalType = (b.outlet?.restaurantTypeId || 'restaurant').trim();
     const finalManager = (b.user?.name || 'Restaurant Admin').trim();
-    const finalMobile = (b.user?.mobile || '8356055834').trim();
+    const finalMobile = (b.user?.mobile || '').trim();
 
     let cleanEmail: string | undefined = undefined;
     if (b.user?.email && typeof b.user.email === 'string' && b.user.email.trim()) {
@@ -78,26 +78,39 @@ export async function POST(req: Request) {
       cleanEmail = rawEmail.includes('@') ? rawEmail : `${rawEmail}@gmail.com`;
     }
 
-    const outletSlug = finalRestName ? finalRestName.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'demo-outlet';
-
-    // Dispatch real-time restaurant activation alert to foodsafe365@gmail.com
-    let alertResult: any = null;
-    try {
-      alertResult = await sendRestaurantActivationAlert({
-        outletId: outletSlug,
-        outletName: finalRestName,
-        city: finalCity,
-        restaurantType: finalType,
-        managerName: finalManager,
-        mobile: finalMobile,
-        email: cleanEmail
-      });
-      console.log('[organisations POST] Restaurant activation email result:', alertResult);
-    } catch (emailErr) {
-      console.warn('[organisations POST] Email dispatch error:', emailErr);
+    // A new outlet must give us a way to reach it. Never fall back to FoodSafe365's own number.
+    const mobileDigits = finalMobile.replace(/\D/g, '');
+    if (finalMobile && mobileDigits.length < 10) {
+      return fail('VALIDATION_ERROR', 'Please enter a valid mobile number (at least 10 digits).', 400);
+    }
+    if (!finalMobile && !cleanEmail) {
+      return fail('VALIDATION_ERROR', 'Please give a mobile number or an email so we can reach you.', 400);
     }
 
+    const outletSlug = finalRestName ? finalRestName.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'demo-outlet';
+
+    // Send one activation alert, only after the outlet has been saved.
+    const sendActivationAlert = async (outletId: string) => {
+      try {
+        const r = await sendRestaurantActivationAlert({
+          outletId,
+          outletName: finalRestName,
+          city: finalCity,
+          restaurantType: finalType,
+          managerName: finalManager,
+          mobile: finalMobile,
+          email: cleanEmail
+        });
+        console.log('[organisations POST] Restaurant activation email result:', r);
+        return r;
+      } catch (emailErr) {
+        console.warn('[organisations POST] Email dispatch error:', emailErr);
+        return null;
+      }
+    };
+
     if (!dbConfig.ok) {
+      const alertResult = await sendActivationAlert(outletSlug);
       const res = NextResponse.json({
         data: { organisationId: `org-${outletSlug}`, outletId: outletSlug, userId: 'demo-user' },
         emailAlertResult: alertResult,
@@ -145,7 +158,7 @@ export async function POST(req: Request) {
       const u = (
         await c.query(
           `INSERT INTO users(id,name,mobile,email,password_hash,status,created_at,updated_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,'active',now(),now()) RETURNING id`,
-          [finalManager, finalMobile, normalizedEmail, passwordHash]
+          [finalManager, finalMobile || null, normalizedEmail, passwordHash]
         )
       ).rows[0];
 
@@ -198,6 +211,7 @@ export async function POST(req: Request) {
       journey: 'restaurant'
     });
 
+    const alertResult = await sendActivationAlert(outletSlug);
     const res = NextResponse.json({ data: result, emailAlertResult: alertResult, error: null }, { status: 201 });
     res.cookies.set(SESSION_COOKIE_NAME, sessionToken, getSessionCookieOptions());
     for (const k of ['fs_user_id', 'fs_org_id', 'fs_outlet_id', 'fs_role', 'fs_provider_id']) {
