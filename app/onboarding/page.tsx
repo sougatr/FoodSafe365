@@ -102,6 +102,7 @@ export default function Onboarding() {
   const [executionMode, setExecutionMode] = useState<'ai_assisted' | 'manual_only'>('ai_assisted');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [whatsappOptIn, setWhatsappOptIn] = useState(true);
   const [agreed, setAgreed] = useState(false);
   const [consentError, setConsentError] = useState(false);
 
@@ -149,7 +150,8 @@ export default function Onboarding() {
             password: password || undefined
           },
           organisation: { name: finalName },
-          outlet: { name: finalName, city: finalCity, restaurantTypeId: outletType }
+          outlet: { name: finalName, city: finalCity, restaurantTypeId: outletType },
+          whatsappOptIn
         })
       });
 
@@ -256,7 +258,11 @@ export default function Onboarding() {
                   So we can reach you. No mobile? Add a login email under More details.
                 </small>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#334155', cursor: 'pointer', marginTop: 6 }}>
-                  <input type="checkbox" />
+                  <input
+                    type="checkbox"
+                    checked={whatsappOptIn}
+                    onChange={(e) => setWhatsappOptIn(e.target.checked)}
+                  />
                   <span>Receive daily 10 AM safety checklist &amp; diner audit reports on WhatsApp</span>
                 </label>
               </div>

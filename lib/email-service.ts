@@ -952,6 +952,7 @@ export interface RestaurantActivationPayload {
   managerName: string;
   mobile: string;
   email?: string;
+  whatsappOptIn?: boolean;
 }
 
 /**
@@ -972,6 +973,13 @@ export async function sendRestaurantActivationAlert(payload: RestaurantActivatio
   const cleanManager = sanitizeHeader(payload.managerName, 100) || 'Restaurant Admin';
   const cleanMobile = sanitizeHeader(payload.mobile, 40) || 'Not provided';
   const cleanEmail = sanitizeHeader(payload.email || '', 120);
+  const mobileDigits = (payload.mobile || '').replace(/\D/g, '');
+  const waNumber = mobileDigits.length === 10 ? `91${mobileDigits}` : mobileDigits.length === 12 && mobileDigits.startsWith('91') ? mobileDigits : '';
+  const waWelcomeUrl = waNumber
+    ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
+        `Hello ${cleanManager} (${cleanRestName}), welcome to FoodSafe365! Your kitchen dashboard is ready at https://www.foodsafe365.in/home. Reply here anytime if you need help setting up your 12 daily food-safety checks.`
+      )}`
+    : '';
 
   const emailSubject = `[FoodSafe365 Alert] New Restaurant Activated: ${cleanRestName} (${cleanCity})`;
 
@@ -983,7 +991,8 @@ Outlet Concept: ${cleanType}
 
 Management Contact:
   - Manager / Administrator: ${cleanManager}
-  - Mobile: ${cleanMobile}
+  - Mobile / WhatsApp: ${cleanMobile}
+  - WhatsApp Daily Reports Opt-In: ${payload.whatsappOptIn ? 'YES' : 'No'}
   ${cleanEmail ? `  - Email: ${cleanEmail}` : ''}
 
 Operational Safeguards Enabled:
@@ -1008,11 +1017,12 @@ https://foodsafe365.in/qr/${encodeURIComponent(payload.outletId)}
     </div>
     <div style="padding: 24px;">
       <table style="width: 100%; font-size: 14px; border-collapse: collapse; margin-bottom: 20px;">
-        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b; width: 140px;">Restaurant Name:</td><td style="font-weight: 700; color: #0f172a;">${cleanRestName}</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b; width: 150px;">Restaurant Name:</td><td style="font-weight: 700; color: #0f172a;">${cleanRestName}</td></tr>
         <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Concept / Type:</td><td style="font-weight: 600; color: #047857;">${cleanType}</td></tr>
         <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">City / Hub:</td><td style="font-weight: 600; color: #0f172a;">${cleanCity}</td></tr>
         <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Manager In-Charge:</td><td style="font-weight: 600; color: #0f172a;">${cleanManager}</td></tr>
         <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Contact Mobile:</td><td style="font-weight: 600; color: #0f172a;">${cleanMobile}</td></tr>
+        <tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">WhatsApp Reports:</td><td style="font-weight: 700; color: ${payload.whatsappOptIn ? '#15803d' : '#64748b'};">${payload.whatsappOptIn ? 'YES — Opted In' : 'Not selected'}</td></tr>
         ${cleanEmail ? `<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px 0; color: #64748b;">Admin Email:</td><td style="font-weight: 600; color: #0f172a;"><a href="mailto:${cleanEmail}">${cleanEmail}</a></td></tr>` : ''}
       </table>
 
@@ -1021,7 +1031,8 @@ https://foodsafe365.in/qr/${encodeURIComponent(payload.outletId)}
       </div>
 
       <div style="text-align: center; margin-top: 24px;">
-        <a href="https://foodsafe365.in/manager" style="display: inline-block; background: #059669; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; font-size: 14px;">Open Kitchen Manager Portal</a>
+        <a href="https://foodsafe365.in/manager" style="display: inline-block; background: #059669; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; font-size: 14px; margin: 4px;">Open Kitchen Manager Portal</a>
+        ${waWelcomeUrl ? `<a href="${waWelcomeUrl}" style="display: inline-block; background: #16a34a; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; margin: 4px;">📲 1-Click WhatsApp Owner</a>` : ''}
       </div>
     </div>
     <div style="padding: 14px 24px; background: #f8fafc; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b; text-align: center;">

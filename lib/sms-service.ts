@@ -220,3 +220,78 @@ export async function sendRatingAlertSms(payload: RatingAlertSmsPayload): Promis
 
   return { adminResult, restaurantResult };
 }
+
+/**
+ * Dispatches a concise real-time SMS alert to Admin Mobile (8356055834) via Fast2SMS,
+ * and optionally a confirmation SMS to a recipient 10-digit Indian mobile number.
+ */
+export async function sendAdminNotificationSms(payload: {
+  adminMessage: string;
+  recipientMobile?: string;
+  recipientMessage?: string;
+  adminMobile?: string;
+}): Promise<{
+  adminResult: SmsResult;
+  recipientResult?: SmsResult;
+}> {
+  const apiKey = (process.env.FAST2SMS_API_KEY || '7WLJTI7jPC7jrUUoLkH61QTBipzNl8JSZGzp3SzJfLrKamxsO15hSPkfxZOrfRF2CHcHMrUO4YFy4mbu').trim();
+  const targetAdminMobile = sanitizeIndianMobile(
+    payload.adminMobile || process.env.ADMIN_MOBILE || '8356055834'
+  );
+
+  const sendSingle = async (mobile: string, text: string): Promise<SmsResult> => {
+    const clean = sanitizeIndianMobile(mobile);
+    if (!clean || clean.length !== 10) {
+      return { success: false, message: 'Invalid 10-digit mobile number' };
+    }
+    if (!apiKey) {
+      return { success: true, message: 'Simulated SMS (API key missing)', simulated: true };
+    }
+    try {
+      const res = await fetch(FAST2SMS_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'authorization': apiKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          route: 'q',
+          message: text.slice(0, 158),
+          language: 'english',
+          numbers: clean
+        })
+      });
+      const data: any = await res.json().catch(() => null);
+      if (data && (data.return === true || data.status_code === 200)) {
+        return {
+          success: true,
+          message: 'SMS dispatched successfully',
+          requestId: data.request_id
+        };
+      }
+      return {
+        success: false,
+        message: data?.message?.[0] || data?.message || 'Fast2SMS returned error',
+        error: JSON.stringify(data)
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        message: 'SMS network error',
+        error: err?.message || String(err)
+      };
+    }
+  };
+
+  const adminResult = await sendSingle(targetAdminMobile, payload.adminMessage);
+
+  let recipientResult: SmsResult | undefined;
+  if (payload.recipientMobile && payload.recipientMessage) {
+    const cleanRecipient = sanitizeIndianMobile(payload.recipientMobile);
+    if (cleanRecipient.length === 10 && cleanRecipient !== targetAdminMobile) {
+      recipientResult = await sendSingle(cleanRecipient, payload.recipientMessage);
+    }
+  }
+
+  return { adminResult, recipientResult };
+}

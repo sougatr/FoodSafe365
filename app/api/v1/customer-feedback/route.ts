@@ -223,6 +223,7 @@ export async function POST(req: NextRequest) {
         rating: ratingRecord,
         storage,
         alertResult,
+        smsAlertResult,
         message: 'Your Customer Food-Safety Rating has been recorded and an automated alert has been dispatched to kitchen management and FoodSafe365.'
       },
       error: null

@@ -7,6 +7,7 @@ import { parseBoundedJson } from '../../../../../lib/body-guard';
 import { hashPassword } from '../../../../../lib/passwords';
 import { assertDatabaseConfigured } from '../../../../../lib/db-config';
 import { sendProviderOnboardingAlert } from '../../../../../lib/email-service';
+import { sendAdminNotificationSms } from '../../../../../lib/sms-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -120,8 +121,9 @@ export async function POST(req: Request) {
       passwordHash
     });
 
-    // P0: Dispatch real-time automated onboarding email alert to foodsafe365@gmail.com
+    // P0: Dispatch real-time automated onboarding email + SMS alert to admin (foodsafe365@gmail.com & 8356055834)
     let emailAlertResult: any = null;
+    let smsAlertResult: any = null;
     try {
       emailAlertResult = await sendProviderOnboardingAlert({
         providerId: provider.id,
@@ -138,6 +140,16 @@ export async function POST(req: Request) {
       console.warn('[API /providers/register] Email alert warning:', emailErr);
     }
 
+    try {
+      smsAlertResult = await sendAdminNotificationSms({
+        adminMessage: `FoodSafe365 New Partner: ${provider.businessName.slice(0, 26)} (${provider.city.slice(0, 14)}) - ${provider.contactName.slice(0, 18)} ${provider.mobile}.`,
+        recipientMobile: provider.mobile,
+        recipientMessage: `Welcome to FoodSafe365! Your service partner registration for ${provider.businessName.slice(0, 28)} has been received.`
+      });
+    } catch (smsErr) {
+      console.warn('[API /providers/register] SMS alert warning:', smsErr);
+    }
+
     const sessionToken = createSessionToken({
       userId: provider.id,
       organisationId: `org-${provider.id}`,
@@ -147,7 +159,7 @@ export async function POST(req: Request) {
       journey: 'provider'
     });
 
-    const response = NextResponse.json({ data: provider, emailAlertResult, error: null }, { status: 201 });
+    const response = NextResponse.json({ data: provider, emailAlertResult, smsAlertResult, error: null }, { status: 201 });
     response.cookies.set(SESSION_COOKIE_NAME, sessionToken, getSessionCookieOptions());
 
     // Clean up any legacy plaintext cookies

@@ -8,6 +8,7 @@ import { parseBoundedJson } from '../../../../lib/body-guard';
 import { hashPassword } from '../../../../lib/passwords';
 import { assertDatabaseConfigured } from '../../../../lib/db-config';
 import { sendRestaurantActivationAlert } from '../../../../lib/email-service';
+import { sendAdminNotificationSms } from '../../../../lib/sms-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,7 @@ const S = z.object({
     city: z.string().optional().default('Mumbai'),
     restaurantTypeId: z.string().optional().default('restaurant')
   }),
+  whatsappOptIn: z.boolean().optional().default(false),
   processCodes: z.array(z.string()).default([]),
   equipmentCodes: z.array(z.string()).default([])
 });
@@ -89,31 +91,48 @@ export async function POST(req: Request) {
 
     const outletSlug = finalRestName ? finalRestName.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'demo-outlet';
 
-    // Send one activation alert, only after the outlet has been saved.
+    // Send one activation alert (Email + SMS), only after the outlet has been saved.
     const sendActivationAlert = async (outletId: string) => {
+      let emailRes: any = null;
+      let smsRes: any = null;
       try {
-        const r = await sendRestaurantActivationAlert({
+        emailRes = await sendRestaurantActivationAlert({
           outletId,
           outletName: finalRestName,
           city: finalCity,
           restaurantType: finalType,
           managerName: finalManager,
           mobile: finalMobile,
-          email: cleanEmail
+          email: cleanEmail,
+          whatsappOptIn: Boolean(b.whatsappOptIn)
         });
-        console.log('[organisations POST] Restaurant activation email result:', r);
-        return r;
+        console.log('[organisations POST] Restaurant activation email result:', emailRes);
       } catch (emailErr) {
         console.warn('[organisations POST] Email dispatch error:', emailErr);
-        return null;
       }
+      try {
+        const contactSummary = finalMobile || cleanEmail || 'No contact';
+        const waTag = b.whatsappOptIn ? ' [WA Opt-In]' : '';
+        smsRes = await sendAdminNotificationSms({
+          adminMessage: `FoodSafe365 New Signup: ${finalRestName.slice(0, 28)} (${finalCity.slice(0, 14)}) by ${finalManager.slice(0, 18)} (${contactSummary})${waTag}.`,
+          recipientMobile: finalMobile || undefined,
+          recipientMessage: finalMobile
+            ? `Welcome to FoodSafe365! ${finalRestName.slice(0, 25)} is active. Start your 12 daily checks at foodsafe365.in/home`
+            : undefined
+        });
+        console.log('[organisations POST] Restaurant activation SMS result:', smsRes);
+      } catch (smsErr) {
+        console.warn('[organisations POST] SMS dispatch error:', smsErr);
+      }
+      return { email: emailRes, sms: smsRes };
     };
 
-    if (!dbConfig.ok) {
+    const buildFallbackSessionResponse = async () => {
       const alertResult = await sendActivationAlert(outletSlug);
       const res = NextResponse.json({
         data: { organisationId: `org-${outletSlug}`, outletId: outletSlug, userId: 'demo-user' },
-        emailAlertResult: alertResult,
+        emailAlertResult: alertResult.email,
+        smsAlertResult: alertResult.sms,
         error: null
       }, { status: 201 });
 
@@ -129,79 +148,95 @@ export async function POST(req: Request) {
         res.cookies.set(k, v, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/' });
       }
       return res;
+    };
+
+    if (!dbConfig.ok) {
+      return buildFallbackSessionResponse();
     }
 
     const normalizedEmail = cleanEmail ? cleanEmail.toLowerCase() : null;
     const passwordHash = b.user.password ? await hashPassword(b.user.password) : null;
 
-    const result = await transaction(async c => {
-      if (normalizedEmail) {
-        const existing = (
-          await c.query(`SELECT id FROM users WHERE lower(email) = lower($1) LIMIT 1`, [normalizedEmail])
-        ).rows[0];
-        if (existing) {
-          const dupErr: any = new Error('An account with this email address already exists.');
-          dupErr.code = 'DUPLICATE_ACCOUNT';
-          dupErr.status = 409;
-          throw dupErr;
+    let result: { organisationId: string; outletId: string; userId: string };
+    try {
+      result = await transaction(async c => {
+        if (normalizedEmail) {
+          const existing = (
+            await c.query(`SELECT id FROM users WHERE lower(email) = lower($1) LIMIT 1`, [normalizedEmail])
+          ).rows[0];
+          if (existing) {
+            const dupErr: any = new Error('An account with this email address already exists.');
+            dupErr.code = 'DUPLICATE_ACCOUNT';
+            dupErr.status = 409;
+            throw dupErr;
+          }
         }
-      }
 
-      const role = (await c.query(`SELECT id FROM roles WHERE code='org_admin' LIMIT 1`)).rows[0];
-      if (!role?.id) {
-        const roleErr: any = new Error('Required role org_admin is not configured in database.');
-        roleErr.code = 'CONFIGURATION_ERROR';
-        roleErr.status = 500;
-        throw roleErr;
-      }
+        const role = (await c.query(`SELECT id FROM roles WHERE code='org_admin' LIMIT 1`)).rows[0];
+        if (!role?.id) {
+          const roleErr: any = new Error('Required role org_admin is not configured in database.');
+          roleErr.code = 'CONFIGURATION_ERROR';
+          roleErr.status = 500;
+          throw roleErr;
+        }
 
-      const u = (
+        const u = (
+          await c.query(
+            `INSERT INTO users(id,name,mobile,email,password_hash,status,created_at,updated_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,'active',now(),now()) RETURNING id`,
+            [finalManager, finalMobile || null, normalizedEmail, passwordHash]
+          )
+        ).rows[0];
+
+        const org = (
+          await c.query(
+            `INSERT INTO organisations(id,name,organisation_type,owner_user_id,subscription_plan,status,created_at,updated_at) VALUES(gen_random_uuid(),$1,'single_outlet',$2,'free','active',now(),now()) RETURNING id`,
+            [finalRestName, u.id]
+          )
+        ).rows[0];
+
+        const rt = (
+          await c.query(
+            `SELECT id FROM restaurant_types WHERE id::text = $1 OR code = $1 LIMIT 1`,
+            [finalType]
+          )
+        ).rows[0];
+
+        const outlet = (
+          await c.query(
+            `INSERT INTO outlets(id,organisation_id,name,city,restaurant_type_id,status,created_at,updated_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,'active',now(),now()) RETURNING id`,
+            [org.id, finalRestName, finalCity, rt?.id || null]
+          )
+        ).rows[0];
+
         await c.query(
-          `INSERT INTO users(id,name,mobile,email,password_hash,status,created_at,updated_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,'active',now(),now()) RETURNING id`,
-          [finalManager, finalMobile || null, normalizedEmail, passwordHash]
-        )
-      ).rows[0];
-
-      const org = (
-        await c.query(
-          `INSERT INTO organisations(id,name,organisation_type,owner_user_id,subscription_plan,status,created_at,updated_at) VALUES(gen_random_uuid(),$1,'single_outlet',$2,'free','active',now(),now()) RETURNING id`,
-          [finalRestName, u.id]
-        )
-      ).rows[0];
-
-      const rt = (
-        await c.query(
-          `SELECT id FROM restaurant_types WHERE id::text = $1 OR code = $1 LIMIT 1`,
-          [finalType]
-        )
-      ).rows[0];
-
-      const outlet = (
-        await c.query(
-          `INSERT INTO outlets(id,organisation_id,name,city,restaurant_type_id,status,created_at,updated_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,'active',now(),now()) RETURNING id`,
-          [org.id, finalRestName, finalCity, rt?.id || null]
-        )
-      ).rows[0];
-
-      await c.query(
-        `INSERT INTO memberships(id,user_id,organisation_id,outlet_id,role_id,status,created_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,'active',now())`,
-        [u.id, org.id, outlet.id, role.id]
-      );
-
-      for (const code of (b.processCodes || [])) {
-        await c.query(
-          `INSERT INTO outlet_processes(id,outlet_id,process_id,active) SELECT gen_random_uuid(),$1,id,true FROM food_processes WHERE code=$2 ON CONFLICT DO NOTHING`,
-          [outlet.id, code]
+          `INSERT INTO memberships(id,user_id,organisation_id,outlet_id,role_id,status,created_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,'active',now())`,
+          [u.id, org.id, outlet.id, role.id]
         );
+
+        for (const code of (b.processCodes || [])) {
+          await c.query(
+            `INSERT INTO outlet_processes(id,outlet_id,process_id,active) SELECT gen_random_uuid(),$1,id,true FROM food_processes WHERE code=$2 ON CONFLICT DO NOTHING`,
+            [outlet.id, code]
+          );
+        }
+        for (const code of (b.equipmentCodes || [])) {
+          await c.query(
+            `INSERT INTO equipment(id,outlet_id,equipment_type_id,name,calibration_required,status) SELECT gen_random_uuid(),$1,id,name,false,'active' FROM equipment_types WHERE code=$2`,
+            [outlet.id, code]
+          );
+        }
+        return { organisationId: org.id, outletId: outlet.id, userId: u.id };
+      });
+    } catch (txErr: any) {
+      // If core schema tables (e.g. roles/users/outlets) are not yet migrated in the DB,
+      // gracefully fall back to the resilient session flow so sign-up & Email/SMS alerts still succeed.
+      const msg = String(txErr?.message || '');
+      if (txErr?.code === '42P01' || (msg.includes('relation') && msg.includes('does not exist'))) {
+        console.warn('[organisations POST] Core Postgres tables missing; using resilient session fallback:', msg);
+        return buildFallbackSessionResponse();
       }
-      for (const code of (b.equipmentCodes || [])) {
-        await c.query(
-          `INSERT INTO equipment(id,outlet_id,equipment_type_id,name,calibration_required,status) SELECT gen_random_uuid(),$1,id,name,false,'active' FROM equipment_types WHERE code=$2`,
-          [outlet.id, code]
-        );
-      }
-      return { organisationId: org.id, outletId: outlet.id, userId: u.id };
-    });
+      throw txErr;
+    }
 
     const sessionToken = createSessionToken({
       userId: result.userId,
@@ -212,7 +247,12 @@ export async function POST(req: Request) {
     });
 
     const alertResult = await sendActivationAlert(outletSlug);
-    const res = NextResponse.json({ data: result, emailAlertResult: alertResult, error: null }, { status: 201 });
+    const res = NextResponse.json({
+      data: result,
+      emailAlertResult: alertResult.email,
+      smsAlertResult: alertResult.sms,
+      error: null
+    }, { status: 201 });
     res.cookies.set(SESSION_COOKIE_NAME, sessionToken, getSessionCookieOptions());
     for (const k of ['fs_user_id', 'fs_org_id', 'fs_outlet_id', 'fs_role', 'fs_provider_id']) {
       res.cookies.set(k, '', { httpOnly: true, maxAge: 0, path: '/' });

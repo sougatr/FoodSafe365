@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sendContactEmail } from '../../../lib/email-service';
+import { sendAdminNotificationSms } from '../../../lib/sms-service';
 import { checkRateLimit as checkDistributedRateLimit, getClientIp, createRateLimitHeaders } from '../../../lib/rate-limiter';
 import { parseBoundedJson } from '../../../lib/body-guard';
 
@@ -52,7 +53,20 @@ export async function POST(req: Request) {
       ipAddress: ip
     });
 
-    return NextResponse.json(result, { status: 200 });
+    // Also dispatch concise real-time SMS alert to Admin (8356055834)
+    let smsResult: any = null;
+    try {
+      const senderName = String(body.name || 'Visitor').trim().slice(0, 22);
+      const subj = String(body.subject || 'Inquiry').trim().slice(0, 40);
+      const senderEmail = String(body.email || '').trim().slice(0, 32);
+      smsResult = await sendAdminNotificationSms({
+        adminMessage: `FoodSafe365 Contact: ${senderName} (${senderEmail}) - ${subj}. Check foodsafe365@gmail.com`
+      });
+    } catch (smsErr) {
+      console.warn('[Contact API] SMS notification warning:', smsErr);
+    }
+
+    return NextResponse.json({ ...result, smsResult }, { status: 200 });
   } catch (err: any) {
     const isValidationError = err.message && (
       err.message.includes('valid email') ||

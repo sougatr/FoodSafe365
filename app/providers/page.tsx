@@ -274,7 +274,7 @@ export default function ProvidersPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <a
                   href="tel:+919821086038"
                   style={{
@@ -285,7 +285,7 @@ export default function ProvidersPage() {
                     gap: 6,
                     background: '#059669',
                     color: '#ffffff',
-                    padding: '9px 14px',
+                    padding: '9px 12px',
                     borderRadius: 8,
                     fontSize: 13,
                     fontWeight: 700,
@@ -294,7 +294,29 @@ export default function ProvidersPage() {
                   }}
                 >
                   <Phone size={14} />
-                  <span>Call / WhatsApp: 9821086038</span>
+                  <span>Call: 9821086038</span>
+                </a>
+
+                <a
+                  href="https://wa.me/919821086038?text=Hello%20Dr%20Madhwani%2C%20I%20found%20Innovative%20Wellness%20Sculptors%20on%20FoodSafe365%20and%20would%20like%20to%20inquire%20about%20HACCP%20video%20training."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    background: '#25D366',
+                    color: '#ffffff',
+                    padding: '9px 12px',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    textDecoration: 'none'
+                  }}
+                >
+                  <span>💬</span>
+                  <span>WhatsApp</span>
                 </a>
 
                 <a
@@ -307,7 +329,7 @@ export default function ProvidersPage() {
                     background: '#ffffff',
                     color: '#059669',
                     border: '1px solid #86EFAC',
-                    padding: '9px 14px',
+                    padding: '9px 12px',
                     borderRadius: 8,
                     fontSize: 13,
                     fontWeight: 700,
@@ -403,7 +425,7 @@ export default function ProvidersPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <a
                   href="tel:+919780678548"
                   style={{
@@ -414,7 +436,7 @@ export default function ProvidersPage() {
                     gap: 6,
                     background: '#059669',
                     color: '#ffffff',
-                    padding: '9px 14px',
+                    padding: '9px 12px',
                     borderRadius: 8,
                     fontSize: 13,
                     fontWeight: 700,
@@ -423,7 +445,29 @@ export default function ProvidersPage() {
                   }}
                 >
                   <Phone size={14} />
-                  <span>Call / WhatsApp: 9780678548</span>
+                  <span>Call: 9780678548</span>
+                </a>
+
+                <a
+                  href="https://wa.me/919780678548?text=Hello%20Sidhant%2C%20I%20found%20Ashvamegha%20Solutions%20on%20FoodSafe365%20and%20would%20like%20to%20inquire%20about%20FoSTaC%20training%20and%20hygiene%20audits."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    background: '#25D366',
+                    color: '#ffffff',
+                    padding: '9px 12px',
+                    borderRadius: 8,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    textDecoration: 'none'
+                  }}
+                >
+                  <span>💬</span>
+                  <span>WhatsApp</span>
                 </a>
 
                 <a
@@ -436,7 +480,7 @@ export default function ProvidersPage() {
                     background: '#ffffff',
                     color: '#059669',
                     border: '1px solid #86EFAC',
-                    padding: '9px 14px',
+                    padding: '9px 12px',
                     borderRadius: 8,
                     fontSize: 13,
                     fontWeight: 700,

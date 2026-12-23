@@ -112,7 +112,7 @@ export default function ContactPage() {
 
             <div className="contact-item" style={{ marginBottom: 20 }}>
               <strong style={{ display: 'block', fontSize: 14, color: 'var(--text, #0f172a)' }}>Direct Support &amp; Hotline</strong>
-              <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 <a
                   href="tel:+918356055834"
                   style={{
@@ -131,6 +131,26 @@ export default function ContactPage() {
                   }}
                 >
                   <span>📞</span> +91 83560 55834
+                </a>
+                <a
+                  href="https://wa.me/918356055834?text=Hello%20FoodSafe365%20Team%2C%20I%20would%20like%20to%20connect%20regarding%20FoodSafe365."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '8px 14px',
+                    borderRadius: 8,
+                    background: '#25D366',
+                    color: '#ffffff',
+                    fontSize: 13.5,
+                    fontWeight: 800,
+                    textDecoration: 'none',
+                    width: 'fit-content'
+                  }}
+                >
+                  <span>💬</span> WhatsApp Support
                 </a>
               </div>
             </div>

@@ -265,8 +265,7 @@ function assertNotProductionFileFallback(operation: string): void {
 // -------------------------------------------------------------
 
 export async function listServiceProviders(filter?: { category?: string; city?: string }): Promise<ServiceProvider[]> {
-  if (!isDatabaseConfigured()) {
-    assertNotProductionFileFallback('listServiceProviders');
+  const filterFallback = () => {
     const list = readFileStore(getProvidersFilePath(), DEFAULT_SEED_PROVIDERS);
     return list.filter(p => {
       if (p.status !== 'active') return false;
@@ -280,32 +279,46 @@ export async function listServiceProviders(filter?: { category?: string; city?: 
       }
       return true;
     });
+  };
+
+  if (!isDatabaseConfigured()) {
+    assertNotProductionFileFallback('listServiceProviders');
+    return filterFallback();
   }
 
-  await ensurePgTables();
-  const params: any[] = [];
-  let where = `status = 'active'`;
+  try {
+    await ensurePgTables();
+    const params: any[] = [];
+    let where = `status = 'active'`;
 
-  if (filter?.category && filter.category !== 'all') {
-    params.push(filter.category);
-    where += ` AND $${params.length} = ANY(categories)`;
+    if (filter?.category && filter.category !== 'all') {
+      params.push(filter.category);
+      where += ` AND $${params.length} = ANY(categories)`;
+    }
+    if (filter?.city && filter.city !== 'all') {
+      params.push(`%${filter.city}%`);
+      where += ` AND city ILIKE $${params.length}`;
+    }
+
+    const rows = await query<any>(`
+      SELECT 
+        id, business_name "businessName", contact_name "contactName",
+        mobile, email, address, city, state, categories, description,
+        verification_status "verificationStatus", status, created_at "createdAt"
+      FROM service_providers
+      WHERE ${where}
+      ORDER BY created_at ASC
+    `, params);
+
+    return rows;
+  } catch (err: any) {
+    const msg = String(err?.message || '');
+    if (err?.code === '42P01' || (msg.includes('relation') && msg.includes('does not exist'))) {
+      console.warn('[service-provider-store] service_providers table missing; falling back to seed directory.');
+      return filterFallback();
+    }
+    throw err;
   }
-  if (filter?.city && filter.city !== 'all') {
-    params.push(`%${filter.city}%`);
-    where += ` AND city ILIKE $${params.length}`;
-  }
-
-  const rows = await query<any>(`
-    SELECT 
-      id, business_name "businessName", contact_name "contactName",
-      mobile, email, address, city, state, categories, description,
-      verification_status "verificationStatus", status, created_at "createdAt"
-    FROM service_providers
-    WHERE ${where}
-    ORDER BY created_at ASC
-  `, params);
-
-  return rows;
 }
 
 export async function getServiceProviderById(id: string): Promise<ServiceProvider | null> {
@@ -358,18 +371,30 @@ export async function registerServiceProvider(
     return provider;
   }
 
-  await ensurePgTables();
-  await query(`
-    INSERT INTO service_providers(
-      id, business_name, contact_name, mobile, email, address, city, state,
-      categories, description, verification_status, status, created_at
-    )
-    VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9::text[], $10, $11, $12, now())
-  `, [
-    provider.id, provider.businessName, provider.contactName, provider.mobile, provider.email,
-    provider.address, provider.city, provider.state, provider.categories, provider.description,
-    provider.verificationStatus, provider.status
-  ]);
+  try {
+    await ensurePgTables();
+    await query(`
+      INSERT INTO service_providers(
+        id, business_name, contact_name, mobile, email, address, city, state,
+        categories, description, verification_status, status, created_at
+      )
+      VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9::text[], $10, $11, $12, now())
+    `, [
+      provider.id, provider.businessName, provider.contactName, provider.mobile, provider.email,
+      provider.address, provider.city, provider.state, provider.categories, provider.description,
+      provider.verificationStatus, provider.status
+    ]);
+  } catch (err: any) {
+    const msg = String(err?.message || '');
+    if (err?.code === '42P01' || (msg.includes('relation') && msg.includes('does not exist'))) {
+      console.warn('[service-provider-store] service_providers table missing on register; saving to fallback store.');
+      const list = readFileStore(getProvidersFilePath(), DEFAULT_SEED_PROVIDERS);
+      list.unshift(provider);
+      writeFileStore(getProvidersFilePath(), list);
+      return provider;
+    }
+    throw err;
+  }
 
   if (data.passwordHash) {
     await query(
